@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461375.9804629628
+2461375.9814467593
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461375.9804629628
+2461375.9814467593
   9
 $TDUUPDATE
  40
@@ -937,7 +937,7 @@ $FINGERPRINTGUID
   9
 $VERSIONGUID
   2
-{BEE4D5F2-B6F1-4ED8-BF87-5FE2ADA749C9}
+{21374FE0-1D83-47A2-80CE-D4318E9E5FCD}
   9
 $EXTNAMES
 290
@@ -1703,9 +1703,9 @@ ISM
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1719,9 +1719,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -2859,7 +2859,7 @@ Z1-HATCH-CONCRETO
  70
 0
  62
-252
+8
   6
 Continuous
 370
@@ -2885,7 +2885,7 @@ Z1-RELLENO
  70
 0
  62
-35
+32
   6
 Continuous
 370
@@ -2911,7 +2911,7 @@ Z1-TERRENO
  70
 0
  62
-35
+32
   6
 Continuous
 370
@@ -2937,7 +2937,7 @@ Z1-VAR-LI
  70
 0
  62
-143
+150
   6
 Continuous
 370
@@ -2963,7 +2963,7 @@ Z1-VAR-LS
  70
 0
  62
-183
+151
   6
 DASHED
 370
@@ -2989,7 +2989,7 @@ Z1-VAR-DADO-6
  70
 0
  62
-43
+2
   6
 Continuous
 370
@@ -3015,7 +3015,7 @@ Z1-VAR-DADO-5
  70
 0
  62
-23
+40
   6
 Continuous
 370
@@ -3041,7 +3041,7 @@ Z1-ESTRIBOS
  70
 0
  62
-93
+92
   6
 Continuous
 370
@@ -3067,7 +3067,7 @@ Z1-GRAPAS
  70
 0
  62
-213
+211
   6
 Continuous
 370
@@ -3093,7 +3093,7 @@ Z1-ANCLAS
  70
 0
  62
-13
+1
   6
 Continuous
 370
@@ -3119,7 +3119,7 @@ Z1-PLACAS
  70
 0
  62
-153
+5
   6
 Continuous
 370
@@ -3145,7 +3145,7 @@ Z1-POSTE
  70
 0
  62
-8
+9
   6
 Continuous
 370
@@ -3171,7 +3171,7 @@ Z1-COTAS
  70
 0
  62
-253
+8
   6
 Continuous
 370
@@ -4815,7 +4815,7 @@ Z1-MM
 177
 0
 178
-7
+51
 179
 2
 271
@@ -5787,7 +5787,7 @@ AcDbEntity
   8
 Z1-COTAS
  62
-7
+51
 440
 16777216
 100
@@ -6071,7 +6071,7 @@ AcDbEntity
   8
 Z1-COTAS
  62
-7
+51
 440
 16777216
 100
@@ -6355,7 +6355,7 @@ AcDbEntity
   8
 Z1-COTAS
  62
-7
+51
 440
 16777216
 100
@@ -6639,7 +6639,7 @@ AcDbEntity
   8
 Z1-COTAS
  62
-7
+51
 440
 16777216
 100
@@ -6925,7 +6925,7 @@ AcDbEntity
   8
 Z1-COTAS
  62
-7
+51
 440
 16777216
 100
@@ -7217,7 +7217,7 @@ AcDbEntity
   8
 Z1-COTAS
  62
-7
+51
 440
 16777216
 100
@@ -7509,7 +7509,7 @@ AcDbEntity
   8
 Z1-COTAS
  62
-7
+51
 440
 16777216
 100
@@ -7801,7 +7801,7 @@ AcDbEntity
   8
 Z1-COTAS
  62
-7
+51
 440
 16777216
 100
@@ -8091,7 +8091,7 @@ AcDbEntity
   8
 Z1-COTAS
  62
-7
+51
 440
 16777216
 100
@@ -8375,7 +8375,7 @@ AcDbEntity
   8
 Z1-COTAS
  62
-7
+51
 440
 16777216
 100
@@ -8659,7 +8659,7 @@ AcDbEntity
   8
 Z1-COTAS
  62
-7
+51
 440
 16777216
 100
@@ -8943,7 +8943,7 @@ AcDbEntity
   8
 Z1-COTAS
  62
-7
+51
 440
 16777216
 100
@@ -9229,7 +9229,7 @@ AcDbEntity
   8
 Z1-COTAS
  62
-7
+51
 440
 16777216
 100
@@ -9521,7 +9521,7 @@ AcDbEntity
   8
 Z1-COTAS
  62
-7
+51
 440
 16777216
 100
@@ -9813,7 +9813,7 @@ AcDbEntity
   8
 Z1-COTAS
  62
-7
+51
 440
 16777216
 100
@@ -10105,7 +10105,7 @@ AcDbEntity
   8
 Z1-COTAS
  62
-7
+51
 440
 16777216
 100
@@ -10397,7 +10397,7 @@ AcDbEntity
   8
 Z1-COTAS
  62
-7
+51
 440
 16777216
 100
@@ -10715,7 +10715,7 @@ AcDbEntity
   8
 Z1-COTAS
  62
-7
+51
 440
 16777216
 100
@@ -11033,7 +11033,7 @@ AcDbEntity
   8
 Z1-COTAS
  62
-7
+51
 440
 16777216
 100
@@ -11357,7 +11357,7 @@ AcDbEntity
   8
 Z1-COTAS
  62
-7
+51
 440
 16777216
 100
@@ -11675,7 +11675,7 @@ AcDbEntity
   8
 Z1-COTAS
  62
-7
+51
 440
 16777216
 100
@@ -11999,7 +11999,7 @@ AcDbEntity
   8
 Z1-COTAS
  62
-7
+51
 440
 16777216
 100
@@ -12317,7 +12317,7 @@ AcDbEntity
   8
 Z1-COTAS
  62
-7
+51
 440
 16777216
 100
@@ -12641,7 +12641,7 @@ AcDbEntity
   8
 Z1-COTAS
  62
-7
+51
 440
 16777216
 100
@@ -12959,7 +12959,7 @@ AcDbEntity
   8
 Z1-COTAS
  62
-7
+51
 440
 16777216
 100
@@ -41929,7 +41929,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-11-30T23:31:52.623493+00:00
+1.4.5 @ 2026-11-30T23:33:17.576071+00:00
   0
 DICTIONARY
   5
