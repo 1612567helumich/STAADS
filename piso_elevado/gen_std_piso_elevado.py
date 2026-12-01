@@ -1,13 +1,13 @@
 """Modelo STAAD del piso elevado autonivelante de SAYER Villahermosa (apoyos del piso).
 
-Genera 001_PISO_ELEVADO_VILLAHERMOSA_SAYER_R1.0.STD (UNIT CM KG, mismas coordenadas X-Z que el modelo del
-edificio; Y = 0 en el firme del eje 4) y una estimación rápida de lo que debe dar (diafragma rígido + pedestales
+Genera 001_PISO_ELEVADO_VILLAHERMOSA_SAYER_R1.1.STD (UNIT CM KG, mismas coordenadas X-Z que el modelo del
+edificio; N.P.T. = +33 cm) y una estimación rápida de lo que debe dar (diafragma rígido + pedestales
 en voladizo), para saber si los pedestales necesitan contraventeo.
 
 Geometría del plano 001_SAYER_DESNIVEL_R1.0 (corte ejes 1–4): pedestales a cada 1219.2 mm (4 ft) en las dos
 direcciones; N.P.T. = 330 mm sobre el firme del eje 4; cuerda 41.3×41.3 bajo triplay + piso tachonado (21 mm);
 placa de cabeza 224×224×4.76 con espárrago de 5/8″; tubo Ø48 de 200/300/400/500 mm según la altura; placa base
-200×200×6.4 con anclas de 3/8″. Firme: 0 en el eje 4 a −38 cm en el eje 1 (como los apoyos de EMPO R1.1).
+200×200×6.4 con anclas de 3/8″. Altura de cada línea de pedestales (firme a la cuerda) = las cotas del plano.
 En Z (A–C) el corte no dice nada: mismos 1219.2 mm, centrados entre A y C. Se omiten los 6 pedestales que caen
 sobre la placa base de una columna (ejes 2 y 3).
 usage: gen_std_piso_elevado.py OUT.STD
@@ -56,14 +56,24 @@ ZS = along(GZ['A'] + (900 - 7 * MOD) / 2, Z0 + 10, Z1 - 10)        # centrados e
 COLS = [(x, z) for x in GX.values() for z in GZ.values()]
 PED = [(x, z) for z in ZS for x in XS if not any(abs(cx - x) < 25 and abs(cz - z) < 25 for cx, cz in COLS)]
 
-Y_CB = NPT - DECK - CUERDA_H            # cara inferior de la cuerda
-Y_C = round(NPT - DECK - CUERDA_H / 2, 3)   # eje de la cuerda: nudos de la retícula
+# Alturas de apoyo del plano (cotas, mm): del firme a la cabeza del pedestal (cara inferior de la cuerda),
+# de la línea del eje 1 a la del eje 4, y el tubo que marca el plano en cada una
+COTAS_MM = [631.6, 589.1, 546.5, 503.9, 461.3, 418.8, 377.2, 334.6, 292.0]
+TUBOS_CM = [50, 50, 50, 40, 40, 30, 30, 20, 20]
+assert len(XS) == len(COTAS_MM) == len(TUBOS_CM)
+Y_CB = NPT - 6.2                        # cara inferior de la cuerda: 62 mm bajo el N.P.T. (plano)
+Y_C = round(Y_CB + CUERDA_H / 2, 3)     # eje de la cuerda: nudos de la retícula
 Y_HEAD = Y_CB - HEAD_T                  # cara inferior de la placa de cabeza (articulación)
 
 
-def tubo_len(yb):                       # regla del corte: tubo de 200/300/400/500 mm según la altura
-    H = Y_CB - yb
-    return min(50, max(20, math.floor((H - 4.5) / 10) * 10))
+def base_y(x):                          # firme bajo el pedestal: la cota del plano, medida desde la cuerda
+    return round(Y_CB - COTAS_MM[XS.index(x)] / 10, 3)
+
+
+def tubo_len(x):                        # tubo del plano (200/300/400/500 mm); coincide con la regla del corte
+    L = TUBOS_CM[XS.index(x)]
+    assert L == min(50, max(20, math.floor((Y_CB - base_y(x) - 4.5) / 10) * 10))
+    return L
 
 
 # ---------------- propiedades ----------------
@@ -114,7 +124,7 @@ for j in range(len(gz)):
 perim = [grid[k] for k in grid if grid[k] >= 2001]
 PEDS = []
 for k, (x, z) in enumerate(PED, 1):
-    yb = round(terreno(x), 3); L = tubo_len(yb)
+    yb = base_y(x); L = tubo_len(x)
     i, j = XS.index(x) + 1, ZS.index(z) + 1
     J[k] = (x, yb, z); J[100 + k] = (x, round(yb + BASE_T + L, 3), z); J[200 + k] = (x, round(Y_HEAD, 3), z)
     PEDS.append(dict(k=k, x=x, z=z, yb=yb, L=L, top=grid[i, j], Lr=Y_HEAD - (yb + BASE_T + L), H=Y_HEAD - yb))
@@ -181,9 +191,10 @@ w("START JOB INFORMATION")
 w("ENGINEER DATE 01-DEC-26")
 w("END JOB INFORMATION")
 w("INPUT WIDTH 79")
-w("* PISO ELEVADO AUTONIVELANTE SAYER VILLAHERMOSA - APOYOS DEL PISO R1.0")
-w("* Plano 001_SAYER_DESNIVEL_R1.0. Pedestales a 1219.2 mm en X y Z, N.P.T. +33 cm")
-w("* sobre el firme del eje 4; firme 0 (eje 4) a -38 cm (eje 1) como EMPO R1.1.")
+w("* PISO ELEVADO AUTONIVELANTE SAYER VILLAHERMOSA - APOYOS DEL PISO R1.1")
+w("* Plano 001_SAYER_DESNIVEL_R1.0. Pedestales a 1219.2 mm en X y Z, N.P.T. +33 cm.")
+w("* Altura de apoyo (firme a la cuerda) = cotas del plano, del eje 1 al eje 4:")
+w("* " + " ".join(f"{c:g}" for c in COTAS_MM) + " mm.")
 w("* Nudos 1-66 base (firme), 101-166 tope del tubo, 201-266 bajo la placa de")
 w("* cabeza; 1001+ reticula de cuerdas (eje de cuerda), 2001+ borde del piso.")
 w(f"* Barras 1-66 tubo D{TUBO_OD * 10:.0f}x{TUBO_T * 10:.1f} (espesor supuesto), 101-166 esparrago 5/8,")
