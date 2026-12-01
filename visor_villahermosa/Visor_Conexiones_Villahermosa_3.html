@@ -94,6 +94,9 @@ button,select,input{font:inherit;color:inherit}
 .legend{position:absolute;left:10px;bottom:10px;z-index:4;max-width:min(360px,calc(100% - 20px));background:color-mix(in srgb,var(--surface-2) 92%,transparent);border:1px solid var(--line);border-radius:5px;padding:6px 8px;font-size:.7rem;line-height:1.2}
 .legend summary{cursor:pointer;font:600 .74rem/1 var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);list-style:none}
 .legend summary::-webkit-details-marker{display:none}
+.legend[hidden]{display:none}
+.legend .lg-x{float:right;margin:-3px -4px 0 12px;border:0;background:transparent;cursor:pointer;color:var(--muted);font:700 1rem/1 var(--f-display);padding:2px 4px;border-radius:3px}
+.legend .lg-x:hover{color:var(--ink);background:var(--line)}
 .legend ul{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:3px 10px}
 .legend li{display:flex;align-items:center;gap:6px;min-width:0}
 .legend li.lg-h{grid-column:1 / -1;margin-top:4px;font:600 .64rem/1 var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
@@ -313,7 +316,7 @@ tr[data-act]:hover td{background:var(--surface)}
       <div class="tooltip" id="tooltip" hidden></div>
       <section class="insp" id="insp" hidden aria-label="Propiedades de la pieza seleccionada"></section>
       <details class="legend" id="legend" open>
-        <summary>Simbología</summary>
+        <summary>Simbología<button type="button" class="lg-x" aria-label="Quitar el cuadro de simbología" title="Quitar (se regresa en Capas)">×</button></summary>
         <ul id="legend-list"></ul>
       </details>
       <div class="hint" id="hint">Arrastra: girar · Rueda presionada o clic der.: mover · Rueda: zoom al cursor · Clic: seleccionar</div>
@@ -521,6 +524,7 @@ function loadAssign() {
   try { const s = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); if (s && typeof s === 'object') return { ...DEFAULT_ASSIGN, ...s }; } catch (e) { /* sin almacenamiento */ }
   return { ...DEFAULT_ASSIGN };
 }
+function loadSimb() { try { return localStorage.getItem('conexiones-villahermosa-simbologia') !== 'off'; } catch (e) { return true; } }
 function loadBarMode() { try { const v = localStorage.getItem('conexiones-villahermosa-barras'); if (v === 'lin' || v === 'sec') return v; } catch (e) { /* sin almacenamiento */ } return 'sec'; }
 function saveAssign() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state.assign)); } catch (e) { /* sin almacenamiento */ } }
 
@@ -1142,7 +1146,7 @@ const firmeRoot = new THREE.Group(); scene.add(firmeRoot);
    ===================================================================== */
 const state = {
   assign: loadAssign(), sel: '1-A', part: null, level: 'all', tab: 'col', align: true, finding: null, hss: 'staad', barMode: loadBarMode(), secIso: null,
-  layers: { plates: true, solids: true, conn: true, mez: true, cub: true, arm: true, larg: true, fach: true, colstaad: true, losa: false, muros: false, labels: true, grid: true, firme: true, marks: true },
+  layers: { plates: true, solids: true, conn: true, mez: true, cub: true, arm: true, larg: true, fach: true, colstaad: true, losa: false, muros: false, labels: true, grid: true, firme: true, simbologia: loadSimb(), marks: true },
 };
 let ANA = {};
 const labelObjs = new Map();
@@ -1288,6 +1292,7 @@ const LAYERS = [
   ['labels', 'Rótulos de marca', '#19222a'],
   ['grid', 'Ejes y piso', '#8c99a3'],
   ['firme', 'Firme de concreto 20 cm', '#b3aea4'],
+  ['simbologia', 'Cuadro de simbología', '#5f6b74'],
 ];
 function applyLayerVisibility() {
   const L = state.layers;
@@ -1296,6 +1301,8 @@ function applyLayerVisibility() {
   if (shellObjs._STRUCTUCRETE) shellObjs._STRUCTUCRETE.visible = L.losa;
   if (shellObjs._MUROS_MW) shellObjs._MUROS_MW.visible = L.muros;
   labelRoot.visible = L.labels; gridRoot.visible = L.grid;
+  $('#legend').hidden = L.simbologia === false;
+  try { localStorage.setItem('conexiones-villahermosa-simbologia', L.simbologia === false ? 'off' : 'on'); } catch (e) { /* sin almacenamiento */ }
   for (const o of labelObjs.values()) o.visible = L.labels;
   const R = LEVEL_RANGE[state.level];
   for (const o of markerObjs) o.visible = L.marks && (!R || (o.userData.y >= R[0] && o.userData.y <= R[1] + 0.3));
@@ -2166,6 +2173,11 @@ function loop(now) {
     renderer.render(scene, camera); labelRenderer.render(scene, camera); dirty = false;
   }
 }
+
+$('#legend .lg-x').addEventListener('click', ev => {
+  ev.preventDefault(); ev.stopPropagation();
+  state.layers.simbologia = false; applyLayerVisibility(); renderLayersTab();
+});
 
 /* ---------- arranque ---------- */
 applyTheme(); renderLegend();
