@@ -274,6 +274,10 @@ tr[data-act]:hover td{background:var(--surface)}
 .stage.drawing .draw-fab,.stage.sketchview .draw-fab{display:none}
 .draw-bar{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:8;display:none;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;width:max-content;max-width:calc(100% - 20px);padding:6px 8px;background:var(--surface-2);border:1px solid var(--line-strong);border-radius:8px;box-shadow:0 4px 14px rgb(0 0 0 / .18)}
 .stage.drawing .draw-bar.edit,.stage.sketchview .draw-bar.view{display:flex}
+.stage.drawing3d .draw-bar.edit{display:flex}
+.stage.drawing3d .legend,.stage.drawing3d .insp,.stage.drawing3d .tooltip,.stage.drawing3d .draw-fab{display:none}
+.stage.drawing3d canvas{cursor:crosshair!important}
+.btn.armed,.btn.armed:hover{background:var(--crit);border-color:var(--crit);color:#fff}
 .draw-bar .sep{width:1px;align-self:stretch;background:var(--line)}
 .draw-bar .btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .draw-bar .btn:disabled{opacity:.4;cursor:default}
@@ -350,7 +354,7 @@ tr[data-act]:hover td{background:var(--surface)}
       <canvas class="draw-ov" id="draw-ov"></canvas>
       <div class="draw-fab" id="draw-fab">
         <button type="button" class="btn" id="sk-open" hidden>Dibujos (<span id="sk-n">0</span>)</button>
-        <button type="button" class="btn acc" id="draw-start" title="Dibujar sobre la vista actual (Apple Pencil, dedo o mouse)">✎ Dibujar</button>
+        <button type="button" class="btn acc" id="draw-start" title="Dibujar sobre el modelo: los trazos se quedan al girar (Apple Pencil o mouse; con los dedos giras)">✎ Dibujar</button>
       </div>
       <div class="draw-bar edit" id="draw-bar" role="toolbar" aria-label="Dibujo">
         <button type="button" class="btn sm" data-dtool="pen" aria-pressed="true">Lápiz</button>
@@ -1211,6 +1215,7 @@ const firmeRoot = new THREE.Group(); scene.add(firmeRoot);
    triplay + piso tachonado (21 mm) hasta el N.P.T.; el piso llega a 8.95 cm fuera de los ejes extremos. */
 const PISO = { npt: 33, mod: 121.92, borde: 8.95, cuerda: 4.1, deck: 2.1, x0: -451 + 10.5, z0: -1556 + (900 - 7 * 121.92) / 2 };
 const pisoRoot = new THREE.Group(), apoyosRoot = new THREE.Group(); scene.add(pisoRoot, apoyosRoot);
+const draw3dRoot = new THREE.Group(); scene.add(draw3dRoot);   // trazos de «Dibujar» (sección 17b)
 (function buildPiso() {
   const X0 = -851 - PISO.borde, X1 = 249 + PISO.borde, Z0 = -1556 - PISO.borde, Z1 = -656 + PISO.borde;   // cm
   const yC1 = PISO.npt - PISO.deck, yC0 = yC1 - PISO.cuerda, yHead = yC0 - 0.6;                          // cm: cuerdas y placa del conector
@@ -1250,7 +1255,7 @@ const pisoRoot = new THREE.Group(), apoyosRoot = new THREE.Group(); scene.add(pi
    ===================================================================== */
 const state = {
   assign: loadAssign(), sel: '1-A', part: null, level: 'all', tab: 'col', align: true, finding: null, hss: 'staad', barMode: loadBarMode(), secIso: null,
-  layers: { cols: true, plates: true, solids: true, conn: true, mez: true, cub: true, arm: true, larg: true, fach: true, colstaad: true, losa: false, muros: false, labels: true, grid: true, firme: true, pisoelev: true, apoyos: true, simbologia: loadSimb(), marks: true },
+  layers: { cols: true, plates: true, solids: true, conn: true, mez: true, cub: true, arm: true, larg: true, fach: true, colstaad: true, losa: false, muros: false, labels: true, grid: true, firme: true, pisoelev: true, apoyos: true, simbologia: loadSimb(), trazos: true, marks: true },
 };
 let ANA = {};
 const labelObjs = new Map();
@@ -1401,13 +1406,14 @@ const LAYERS = [
   ['firme', 'Firme de concreto 20 cm', '#7b766e'],
   ['pisoelev', 'Piso elevado (N.P.T. +33 cm)', '#d2bf98'],
   ['apoyos', 'Apoyos del piso: pedestales y cuerdas a 1.22 m', '#8796a3'],
+  ['trazos', 'Dibujos en el modelo', '#e0262b'],
   ['simbologia', 'Cuadro de simbología', '#5f6b74'],
 ];
 function applyLayerVisibility() {
   const L = state.layers;
   for (const a of assemblies.values()) { a.gCol.visible = L.cols !== false; a.gPl.visible = L.plates; }
   ghostRoot.visible = L.cols !== false; desplanteRoot.visible = L.plates; firmeRoot.visible = L.firme !== false;
-  pisoRoot.visible = L.pisoelev !== false; apoyosRoot.visible = L.apoyos !== false;
+  pisoRoot.visible = L.pisoelev !== false; apoyosRoot.visible = L.apoyos !== false; draw3dRoot.visible = L.trazos !== false;
   for (const ln of lineObjs) ln.visible = !!L[ln.userData.layer] && state.barMode === 'lin';
   if (shellObjs._STRUCTUCRETE) shellObjs._STRUCTUCRETE.visible = L.losa;
   if (shellObjs._MUROS_MW) shellObjs._MUROS_MW.visible = L.muros;
@@ -2367,6 +2373,200 @@ function endStroke(ev) {
 ov.addEventListener('pointerup', endStroke); ov.addEventListener('pointercancel', endStroke);
 ov.addEventListener('contextmenu', ev => ev.preventDefault());
 
+/* ---------- 17b. Dibujo en el modelo (3D) ----------
+   Con el Apple Pencil o el mouse se dibuja; con los dedos se gira y se hace zoom aunque estés dibujando. Cada punto
+   del trazo cae sobre la pieza que tocas; si el trazo pasa por el aire, sigue a la misma profundidad. El trazo queda
+   como un tubo en 3D: se ve igual al girar, se guarda solo en este navegador y se borra con el Borrador (tocándolo),
+   «Borrar todo» (dos toques) o Deshacer. */
+const D3_KEY = 'conexiones-villahermosa-trazos3d';
+const d3 = { cur: null, erase: null, u: [], r: [], targets: [], raf: 0, hint: '' };
+const trazos = (() => { try { const v = JSON.parse(localStorage.getItem(D3_KEY) || '[]'); return Array.isArray(v) ? v.filter(s => s && typeof s.c === 'string' && s.r > 0 && Array.isArray(s.p) && s.p.length >= 3 && s.p.every(Number.isFinite)) : []; } catch (e) { return []; } })();
+function save3d() { try { localStorage.setItem(D3_KEY, JSON.stringify(trazos.map(({ id, c, r, p }) => ({ id, c, r, p })))); } catch (e) { /* sin almacenamiento: quedan mientras la página esté abierta */ } }
+const d3Mats = new Map();
+const d3Mat = c => { if (!d3Mats.has(c)) d3Mats.set(c, new THREE.MeshBasicMaterial({ color: c })); return d3Mats.get(c); };
+function strokeObj(s) {
+  const g = new THREE.Group(), m = d3Mat(s.c), pts = [];
+  for (let i = 0; i + 2 < s.p.length; i += 3) pts.push(new THREE.Vector3(s.p[i], s.p[i + 1], s.p[i + 2]));
+  if (pts.length > 1) g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'centripetal'), Math.min(600, pts.length * 3), s.r, 8, false), m));
+  const cap = new THREE.SphereGeometry(s.r, 10, 8);
+  for (const q of pts.length > 1 ? [pts[0], pts[pts.length - 1]] : pts) { const b = new THREE.Mesh(cap, m); b.position.copy(q); g.add(b); }
+  g.userData.pts = pts; g.traverse(o => { o.raycast = () => {}; });
+  return g;
+}
+function addStrokes(list) { for (const s of list) { if (!s.obj) s.obj = strokeObj(s); trazos.push(s); draw3dRoot.add(s.obj); } save3d(); markDirty(); }
+function delStrokes(list) { for (const s of list) { const i = trazos.indexOf(s); if (i >= 0) trazos.splice(i, 1); draw3dRoot.remove(s.obj); } save3d(); markDirty(); }
+for (const s of trazos) draw3dRoot.add(s.obj = strokeObj(s));
+
+// dónde cae cada punto: la pieza visible bajo el lápiz (aunque no se pueda seleccionar) o, en el aire, la misma profundidad
+const ray3 = new THREE.Raycaster(), fwd3 = new THREE.Vector3(), ndc3 = new THREE.Vector2(), _v3 = new THREE.Vector3(), _w3 = new THREE.Vector3();
+function collectTargets() {
+  const out = [];
+  scene.traverse(o => {
+    if (!o.isMesh || o === selRing) return;
+    for (let x = o; x; x = x.parent) if (!x.visible || x === draw3dRoot) return;
+    const mt = Array.isArray(o.material) ? o.material[0] : o.material;
+    if (!mt || (mt.transparent && mt.opacity < 0.1)) return;
+    out.push(o);
+  });
+  return out;
+}
+function setRay(cx, cy) {
+  const r = renderer.domElement.getBoundingClientRect();
+  ndc3.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+  ray3.setFromCamera(ndc3, camera); camera.getWorldDirection(fwd3);
+}
+function surfaceHit() {
+  const hits = [];
+  for (const o of d3.targets) (o.isInstancedMesh ? THREE.InstancedMesh : THREE.Mesh).prototype.raycast.call(o, ray3, hits);
+  hits.sort((a, b) => a.distance - b.distance);
+  return hits.find(h => passesClip(h.point)) || null;
+}
+const depthOf = p => _v3.copy(p).sub(camera.position).dot(fwd3);
+function point3(cx, cy, ref) {
+  setRay(cx, cy);
+  const h = surfaceHit();
+  if (h) { const d = depthOf(h.point); if (ref == null || Math.abs(d - ref) < Math.max(0.08, 0.03 * ref)) return { p: h.point.clone(), d }; }   // no brinca a otra pieza más cerca o más lejos
+  return ref == null ? null : { p: planeAt(ref), d: ref };
+}
+const planeAt = D => ray3.ray.origin.clone().addScaledVector(ray3.ray.direction, D / ray3.ray.direction.dot(fwd3));
+function radiusAt(d) {   // grosor en pantalla al dibujar (m por pixel a esa profundidad)
+  const wpp = 2 * d * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / Math.max(1, stage.clientHeight);
+  return Math.min(0.12, Math.max(0.0012, (draw.size + 1) * 0.5 * wpp));
+}
+function anchor3(st, d) {   // primera pieza que toca el trazo: fija profundidad y grosor y acomoda lo que iba en el aire
+  st.ref = d; st.r = radiusAt(d);
+  for (const [x, y] of st.pend) { setRay(x, y); push3(planeAt(d)); }
+  st.pend = null;
+}
+function push3(p) {
+  const st = d3.cur; p.addScaledVector(ray3.ray.direction, -(st.r + 0.002));   // un poco hacia la cámara: no se hunde en la pieza
+  const n = st.pts.length; if (n && p.distanceTo(st.pts[n - 1]) < Math.max(1e-4, st.r * 0.3)) return;
+  st.pts.push(p);
+}
+function simplify3(pts, tol) {
+  if (pts.length < 3) return pts;
+  const keep = new Uint8Array(pts.length); keep[0] = keep[pts.length - 1] = 1;
+  const stack = [[0, pts.length - 1]], ab = new THREE.Vector3(), ap = new THREE.Vector3();
+  while (stack.length) {
+    const [a, b] = stack.pop(); let dm = 0, im = -1;
+    ab.subVectors(pts[b], pts[a]); const L2 = ab.lengthSq();
+    for (let i = a + 1; i < b; i++) {
+      ap.subVectors(pts[i], pts[a]);
+      const tt = L2 ? Math.min(1, Math.max(0, ap.dot(ab) / L2)) : 0;
+      const d = ap.addScaledVector(ab, -tt).length();
+      if (d > dm) { dm = d; im = i; }
+    }
+    if (dm > tol && im > 0) { keep[im] = 1; stack.push([a, im], [im, b]); }
+  }
+  return pts.filter((_, i) => keep[i]);
+}
+function preview3() {
+  if (d3.raf) return;
+  d3.raf = requestAnimationFrame(() => {
+    d3.raf = 0; const st = d3.cur; if (!st || !st.pts.length) return;
+    if (st.obj) { draw3dRoot.remove(st.obj); st.obj.traverse(o => o.geometry && o.geometry.dispose()); }
+    st.obj = strokeObj({ c: st.c, r: st.r, p: st.pts.flatMap(v => [v.x, v.y, v.z]) });
+    draw3dRoot.add(st.obj); markDirty();
+  });
+}
+function begin3(ev) {
+  d3.targets = collectTargets();
+  d3.cur = { id: ev.pointerId, c: draw.color, r: 0, ref: null, pts: [], pend: [], last: [ev.clientX, ev.clientY], obj: null };
+  step3(ev.clientX, ev.clientY);
+}
+function step3(cx, cy) {
+  const st = d3.cur, q = point3(cx, cy, st.ref);   // ~0.3 ms por punto con todo el modelo
+  if (!q) { st.pend.push([cx, cy]); return; }       // todavía en el aire: espera a tocar una pieza
+  if (st.pend) { anchor3(st, q.d); setRay(cx, cy); }
+  st.ref = q.d; push3(q.p); preview3();
+}
+function move3(e) {
+  const st = d3.cur;
+  if (Math.hypot(e.clientX - st.last[0], e.clientY - st.last[1]) < 2) return;
+  st.last = [e.clientX, e.clientY]; step3(e.clientX, e.clientY);
+}
+function end3(ev) {
+  const st = d3.cur; if (!st || ev.pointerId !== st.id) return;
+  ev.preventDefault(); ev.stopPropagation();
+  if (st.pend) { camera.getWorldDirection(fwd3); anchor3(st, Math.max(0.3, depthOf(controls.target))); }   // nunca tocó pieza: a la profundidad del centro
+  d3.cur = null; if (d3.raf) { cancelAnimationFrame(d3.raf); d3.raf = 0; }
+  if (st.obj) { draw3dRoot.remove(st.obj); st.obj.traverse(o => o.geometry && o.geometry.dispose()); }
+  if (!st.pts.length) { updateDrawBar(); return; }
+  const pts = simplify3(st.pts, st.r * 0.35);
+  const s = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), c: st.c, r: +st.r.toFixed(5), p: pts.flatMap(v => [+v.x.toFixed(4), +v.y.toFixed(4), +v.z.toFixed(4)]) };
+  addStrokes([s]); d3.u.push({ add: [s] }); d3.r.length = 0; updateDrawBar();
+}
+// borrador: quita los trazos que toca (en pantalla), completos
+function eraseAt(cx, cy) {
+  if (!draw3dRoot.visible) return;
+  const R = renderer.domElement.getBoundingClientRect(), tol = Math.max(12, draw.size * 3), hit = [];
+  const scr = v => { _w3.copy(v).project(camera); return _w3.z > 1 ? null : [R.left + (_w3.x + 1) / 2 * R.width, R.top + (1 - _w3.y) / 2 * R.height]; };
+  for (const s of trazos) {
+    const P = s.obj.userData.pts.map(scr); let near = false;
+    for (let i = 0; i < P.length && !near; i++) {
+      const a = P[i], b = P[i + 1] || P[i]; if (!a || !b) continue;
+      const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy;
+      const tt = L2 ? Math.min(1, Math.max(0, ((cx - a[0]) * dx + (cy - a[1]) * dy) / L2)) : 0;
+      near = Math.hypot(cx - a[0] - tt * dx, cy - a[1] - tt * dy) <= tol;
+    }
+    if (near) hit.push(s);
+  }
+  if (hit.length) { delStrokes(hit); d3.erase.del.push(...hit); updateDrawBar(); }
+}
+const coalesced3 = ev => { const l = ev.getCoalescedEvents ? ev.getCoalescedEvents() : []; return l.length ? l : [ev]; };
+stage.addEventListener('pointerdown', ev => {
+  if (draw.mode !== 'edit3d' || d3.cur || d3.erase) return;
+  if (ev.pointerType === 'touch' || (ev.pointerType === 'mouse' && ev.button !== 0)) return;   // los dedos giran
+  if (ev.target.closest('.draw-bar, .draw-fab, .sk-list, .legend, .insp, button, summary, a, input, select')) return;
+  ev.preventDefault(); ev.stopPropagation();
+  try { stage.setPointerCapture(ev.pointerId); } catch (e) { /* puntero sintético */ }
+  if (draw.tool === 'erase') { d3.erase = { id: ev.pointerId, del: [] }; eraseAt(ev.clientX, ev.clientY); }
+  else begin3(ev);
+}, true);
+stage.addEventListener('pointermove', ev => {
+  if (draw.mode !== 'edit3d') return;
+  if (d3.erase && ev.pointerId === d3.erase.id) { ev.preventDefault(); ev.stopPropagation(); for (const e of coalesced3(ev)) eraseAt(e.clientX, e.clientY); return; }
+  const st = d3.cur; if (!st || ev.pointerId !== st.id) return;
+  ev.preventDefault(); ev.stopPropagation();
+  for (const e of coalesced3(ev)) move3(e);
+  preview3();
+}, true);
+function up3(ev) {
+  if (d3.erase && ev.pointerId === d3.erase.id) {
+    ev.stopPropagation();
+    if (d3.erase.del.length) { d3.u.push({ del: d3.erase.del }); d3.r.length = 0; }
+    d3.erase = null; updateDrawBar(); return;
+  }
+  end3(ev);
+}
+stage.addEventListener('pointerup', up3, true); stage.addEventListener('pointercancel', up3, true);
+function arm3(btn, label) {   // confirmación en la página: el primer toque arma el botón y el segundo, en 3 s, confirma
+  if (btn.classList.contains('armed')) { clearTimeout(btn._a3); btn.classList.remove('armed'); btn.textContent = btn._l3; return true; }
+  btn._l3 = btn.textContent; btn.textContent = label; btn.classList.add('armed');
+  btn._a3 = setTimeout(() => { btn.classList.remove('armed'); btn.textContent = btn._l3; }, 3000);
+  return false;
+}
+function act3d(a, b) {
+  if (a === 'undo' && d3.u.length) { const x = d3.u.pop(); if (x.add) delStrokes(x.add); else addStrokes(x.del); d3.r.push(x); }
+  else if (a === 'redo' && d3.r.length) { const x = d3.r.pop(); if (x.add) addStrokes(x.add); else delStrokes(x.del); d3.u.push(x); }
+  else if (a === 'clear' && trazos.length && arm3(b, '¿Borrar todo?')) { const all = trazos.slice(); delStrokes(all); d3.u.push({ del: all }); d3.r.length = 0; }
+  else if (a === 'png') exportImage();
+  else if (a === 'done') exit3d();
+}
+function start3d() {
+  closeSkList();
+  draw.mode = 'edit3d'; stage.classList.add('drawing3d');
+  if (state.layers.trazos === false) { state.layers.trazos = true; applyLayerVisibility(); renderLayersTab(); }
+  d3.hint = $('#hint').textContent;
+  $('#hint').textContent = 'Lápiz o mouse: dibuja sobre el modelo · Dedos: girar y zoom · Los trazos se quedan al girar';
+  updateDrawBar(); markDirty();
+}
+function exit3d() {
+  draw.mode = null; stage.classList.remove('drawing3d');
+  if (d3.hint) $('#hint').textContent = d3.hint;
+  updateDrawBar(); markDirty();
+}
+
 function updateDrawBar() {
   for (const b of $$('#draw-bar [data-dtool]')) b.setAttribute('aria-pressed', String(b.dataset.dtool === draw.tool));
   for (const b of $$('#draw-bar [data-dcolor]')) b.setAttribute('aria-pressed', String(b.dataset.dcolor === draw.color));
@@ -2375,6 +2575,10 @@ function updateDrawBar() {
   $('#draw-bar [data-dact="undo"]').disabled = !n; $('#draw-bar [data-dact="clear"]').disabled = !n;
   $('#draw-bar [data-dact="redo"]').disabled = !draw.redo.length;
   $('#sk-n').textContent = sketches.length; $('#sk-open').hidden = !sketches.length;
+  if (draw.mode === 'edit3d') {
+    $('#draw-bar [data-dact="undo"]').disabled = !d3.u.length; $('#draw-bar [data-dact="redo"]').disabled = !d3.r.length;
+    $('#draw-bar [data-dact="clear"]').disabled = !trazos.length;
+  }
 }
 function startDrawing(sheet) {
   closeSkList();
@@ -2470,7 +2674,7 @@ function exportImage() {
 }
 
 // botones
-$('#draw-start').addEventListener('click', () => startDrawing());
+$('#draw-start').addEventListener('click', () => start3d());
 $('#sk-open').addEventListener('click', () => { if ($('#sk-list').hidden) renderSkList(); else closeSkList(); });
 $('#sk-list').addEventListener('click', ev => {
   const del = ev.target.closest('[data-skdel]'); if (del) { ev.stopPropagation(); deleteSketch(del.dataset.skdel); return; }
@@ -2483,7 +2687,8 @@ for (const bar of ['#draw-bar', '#sk-bar']) $(bar).addEventListener('click', ev 
   else if (b.dataset.dsize) draw.size = +b.dataset.dsize;
   else {
     const a = b.dataset.dact, sh = draw.sheet;
-    if (a === 'undo' && sh && sh.strokes.length) { draw.redo.push(sh.strokes.pop()); redrawOverlay(); }
+    if (draw.mode === 'edit3d') act3d(a, b);
+    else if (a === 'undo' && sh && sh.strokes.length) { draw.redo.push(sh.strokes.pop()); redrawOverlay(); }
     else if (a === 'redo' && sh && draw.redo.length) { sh.strokes.push(draw.redo.pop()); redrawOverlay(); }
     else if (a === 'clear' && sh && sh.strokes.length && confirm('¿Borrar todo el dibujo?')) { draw.redo = []; sh.strokes = []; redrawOverlay(); }
     else if (a === 'png') exportImage();
@@ -2495,10 +2700,10 @@ for (const bar of ['#draw-bar', '#sk-bar']) $(bar).addEventListener('click', ev 
   updateDrawBar();
 });
 document.addEventListener('keydown', ev => {
-  if (draw.mode !== 'edit') return;
+  if (draw.mode !== 'edit' && draw.mode !== 'edit3d') return;
   const mod = ev.ctrlKey || ev.metaKey;
   if (mod && ev.key.toLowerCase() === 'z') { ev.preventDefault(); $(`#draw-bar [data-dact="${ev.shiftKey ? 'redo' : 'undo'}"]`).click(); }
-  else if (ev.key === 'Escape') finishDrawing();
+  else if (ev.key === 'Escape') { if (draw.mode === 'edit3d') exit3d(); else finishDrawing(); }
 });
 updateDrawBar();
 
@@ -2517,7 +2722,7 @@ for (const [id, a] of assemblies) {
   for (const m of a.meshes) if (!m.userData.sub) c[m.userData.part] = (c[m.userData.part] || 0) + 1;
   for (const r of mk.lista) { const k = r[1].startsWith('P025SVH001') ? 'P025SVH001' : r[1]; if ((c[k] || 0) !== r[3]) console.warn(`Conteo distinto en ${id} ${state.assign[id]} ${k}: 3D ${c[k] || 0} vs lista ${r[3]}`); }
 }
-window.__visor = { state, ANA, POS, MARKS, assemblies, selectPos, focusPos, setView, setLevel, setTab, openSheet, camera, controls, focusPlate, exitFocus, instancesOf, shapeArea, calcKg, quickCheck, hssWallRows, focus, connNum };
+window.__visor = { trazos, d3, state, ANA, POS, MARKS, assemblies, selectPos, focusPos, setView, setLevel, setTab, openSheet, camera, controls, focusPlate, exitFocus, instancesOf, shapeArea, calcKg, quickCheck, hssWallRows, focus, connNum };
 </script>
 
 </body></html>
