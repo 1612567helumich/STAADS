@@ -799,6 +799,7 @@ const plateRoot = new THREE.Group(); scene.add(plateRoot);
 function buildAssembly(p, markId, k) {
   const mk = MARKS[markId];
   const g = new THREE.Group(); const meshes = [];
+  const gCol = new THREE.Group(), gPl = new THREE.Group(); g.add(gCol, gPl);   // capas: columna (HSS) y placas
   const base = { pos: p.id, mark: markId };
   const add = (part, shapeKey, depth, m, info) => {
     const { g: geo, e } = partGeo(shapeKey, depth);
@@ -806,7 +807,7 @@ function buildAssembly(p, markId, k) {
     mesh.matrixAutoUpdate = false; mesh.matrix.copy(m);
     const lines = new THREE.LineSegments(e, edgeMat); lines.matrixAutoUpdate = false; lines.matrix.copy(m); lines.raycast = () => {};
     mesh.userData = { kind: 'plate', part, edges: lines, ...base, ...info };
-    g.add(mesh, lines); meshes.push(mesh);
+    (info.role === 'hss' ? gCol : gPl).add(mesh, lines); meshes.push(mesh);
     return mesh;
   };
   const hssTop = 15.9 + mk.L;
@@ -895,13 +896,13 @@ function buildAssembly(p, markId, k) {
     g.add(G.o);
   }
   g.position.copy(S(p.x, 0, p.z)); g.rotation.y = k * Math.PI / 2; g.scale.setScalar(0.001);
-  return { group: g, meshes, cnGroups };
+  return { group: g, meshes, cnGroups, gCol, gPl };
 }
 // Más cerca que CN_NEAR (m) de un nivel de columna se ve el número en cada placa; más lejos, uno por nivel.
 const CN_NEAR = 4.6;
 const _cnw = new THREE.Vector3();
 function updateConnLabels() {
-  const on = state.layers.conn && state.layers.plates;
+  const on = state.layers.conn;   // independiente de columnas y placas
   scene.updateMatrixWorld();
   for (const a of assemblies.values()) for (const G of a.cnGroups.values()) {
     G.o.getWorldPosition(_cnw);
@@ -1249,7 +1250,7 @@ const pisoRoot = new THREE.Group(), apoyosRoot = new THREE.Group(); scene.add(pi
    ===================================================================== */
 const state = {
   assign: loadAssign(), sel: '1-A', part: null, level: 'all', tab: 'col', align: true, finding: null, hss: 'staad', barMode: loadBarMode(), secIso: null,
-  layers: { plates: true, solids: true, conn: true, mez: true, cub: true, arm: true, larg: true, fach: true, colstaad: true, losa: false, muros: false, labels: true, grid: true, firme: true, pisoelev: true, apoyos: true, simbologia: loadSimb(), marks: true },
+  layers: { cols: true, plates: true, solids: true, conn: true, mez: true, cub: true, arm: true, larg: true, fach: true, colstaad: true, losa: false, muros: false, labels: true, grid: true, firme: true, pisoelev: true, apoyos: true, simbologia: loadSimb(), marks: true },
 };
 let ANA = {};
 const labelObjs = new Map();
@@ -1276,6 +1277,7 @@ function rebuildPos(id, refresh = true) {
   if (mark) {
     const a = buildAssembly(p, mark, ANA[id].k);
     assemblies.set(id, a); plateRoot.add(a.group); desplanteRoot.add(buildDesplante(p));
+    a.gCol.visible = state.layers.cols !== false; a.gPl.visible = state.layers.plates;
     const mk = MARKS[mark];
     if (mk.L < 5000 && p.colAbove) ghostRoot.add(ghostColumn(p, 15.9 + mk.L + 6.4, STAAD_MM.cub, 'none'));
   } else {
@@ -1383,7 +1385,8 @@ const passesClip = pt => { const R = LEVEL_RANGE[state.level]; return !R || (pt.
    9. Capas
    ===================================================================== */
 const LAYERS = [
-  ['plates', 'Placas y columnas de los planos', '#d9622b'],
+  ['cols', 'Columnas de los planos (HSS 6″)', '#aab2b8'],
+  ['plates', 'Placas de los planos, grout y anclas', '#d9622b'],
   ['conn', 'Números de conexión (hoja del PDF)', '#0052cc'],
   ['mez', 'Vigas de mezzanine', '#2f6aa0'],
   ['cub', 'Vigas de cubierta', '#2f6aa0'],
@@ -1402,7 +1405,8 @@ const LAYERS = [
 ];
 function applyLayerVisibility() {
   const L = state.layers;
-  plateRoot.visible = L.plates; ghostRoot.visible = L.plates; desplanteRoot.visible = L.plates; firmeRoot.visible = L.firme !== false;
+  for (const a of assemblies.values()) { a.gCol.visible = L.cols !== false; a.gPl.visible = L.plates; }
+  ghostRoot.visible = L.cols !== false; desplanteRoot.visible = L.plates; firmeRoot.visible = L.firme !== false;
   pisoRoot.visible = L.pisoelev !== false; apoyosRoot.visible = L.apoyos !== false;
   for (const ln of lineObjs) ln.visible = !!L[ln.userData.layer] && state.barMode === 'lin';
   if (shellObjs._STRUCTUCRETE) shellObjs._STRUCTUCRETE.visible = L.losa;
@@ -2076,7 +2080,8 @@ function focusPlate(mesh, { fly = true } = {}) {
   setHover(null); tip.hidden = true; pinned = false; tip.classList.remove('pinned');
   const center = new THREE.Box3().setFromObject(mesh).getCenter(new THREE.Vector3());
   if (state.level !== 'all' && !passesClip(center)) setLevel('all');
-  if (!state.layers.plates) { state.layers.plates = true; applyLayerVisibility(); renderLayersTab(); }
+  const lk = mesh.userData.role === 'hss' ? 'cols' : 'plates';
+  if (!state.layers[lk]) { state.layers[lk] = true; applyLayerVisibility(); renderLayersTab(); }
   clearFocusDecor();
   state.part = null;
   focus.mesh = mesh; focus.nb = neighborsOf(mesh); focus.pulseUntil = performance.now() + 1800;
