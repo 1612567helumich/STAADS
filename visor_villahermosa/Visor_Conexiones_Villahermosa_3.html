@@ -265,6 +265,34 @@ pre.code{margin:0;padding:8px 10px;border-radius:5px;background:var(--surface);b
 .cr .act{grid-column:2 / 4}
 tr[data-act]{cursor:pointer}
 tr[data-act]:hover td{background:var(--surface)}
+/* ---------- dibujo a mano alzada ---------- */
+.stage .draw-ov{position:absolute;inset:0;width:100%;height:100%;z-index:7;display:none;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.stage.drawing .draw-ov,.stage.sketchview .draw-ov{display:block}
+.stage.sketchview .draw-ov{cursor:default}
+.stage.drawing .legend,.stage.drawing .hint,.stage.drawing .insp,.stage.drawing .tooltip,.stage.sketchview .legend,.stage.sketchview .hint,.stage.sketchview .insp,.stage.sketchview .tooltip{display:none}
+.draw-fab{position:absolute;right:10px;bottom:10px;z-index:5;display:flex;gap:6px}
+.stage.drawing .draw-fab,.stage.sketchview .draw-fab{display:none}
+.draw-bar{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:8;display:none;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;width:max-content;max-width:calc(100% - 20px);padding:6px 8px;background:var(--surface-2);border:1px solid var(--line-strong);border-radius:8px;box-shadow:0 4px 14px rgb(0 0 0 / .18)}
+.stage.drawing .draw-bar.edit,.stage.sketchview .draw-bar.view{display:flex}
+.draw-bar .sep{width:1px;align-self:stretch;background:var(--line)}
+.draw-bar .btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.draw-bar .btn:disabled{opacity:.4;cursor:default}
+.draw-bar .clr{width:24px;height:24px;border-radius:50%;border:2px solid var(--surface-2);box-shadow:0 0 0 1px var(--line-strong);cursor:pointer;padding:0}
+.draw-bar .clr[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ink)}
+.draw-bar .wd{width:30px;height:28px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line-strong);border-radius:5px;background:var(--surface-2);cursor:pointer;padding:0}
+.draw-bar .wd i{display:block;border-radius:50%;background:var(--ink)}
+.draw-bar .wd[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.draw-bar .sk-name{font:600 .78rem/1 var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:0 4px}
+.sk-list{position:absolute;right:10px;bottom:52px;z-index:8;width:min(330px,calc(100% - 20px));max-height:calc(100% - 70px);overflow:auto;background:var(--surface-2);border:1px solid var(--line-strong);border-radius:8px;padding:8px;box-shadow:0 4px 14px rgb(0 0 0 / .18)}
+.sk-list[hidden]{display:none}
+.sk-list h3{margin:0 0 6px;font:600 .78rem/1 var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.sk-item{display:grid;grid-template-columns:104px 1fr auto;gap:8px;align-items:center;padding:4px;border-radius:6px;cursor:pointer}
+.sk-item:hover{background:var(--line)}
+.sk-item img{width:104px;height:64px;object-fit:cover;border-radius:4px;border:1px solid var(--line);background:var(--scene)}
+.sk-item b{display:block;font-size:.82rem}
+.sk-item small{color:var(--muted);font-size:.72rem}
+@media (pointer: coarse){ .draw-bar .btn{min-height:34px} .draw-bar .clr{width:30px;height:30px} .draw-bar .wd{width:36px;height:34px} }
+@media (max-width: 600px){ .stage.focusing .draw-fab{display:none} }
 @media (max-width: 600px){ .insp{left:6px;right:6px;top:auto;bottom:6px;width:auto;max-height:58%} .stage.focusing .legend{display:none} }
 @media (max-width: 860px){
   html,body{height:auto}
@@ -319,6 +347,39 @@ tr[data-act]:hover td{background:var(--surface)}
         <summary>Simbología<button type="button" class="lg-x" aria-label="Quitar el cuadro de simbología" title="Quitar (se regresa en Capas)">×</button></summary>
         <ul id="legend-list"></ul>
       </details>
+      <canvas class="draw-ov" id="draw-ov"></canvas>
+      <div class="draw-fab" id="draw-fab">
+        <button type="button" class="btn" id="sk-open" hidden>Dibujos (<span id="sk-n">0</span>)</button>
+        <button type="button" class="btn acc" id="draw-start" title="Dibujar sobre la vista actual (Apple Pencil, dedo o mouse)">✎ Dibujar</button>
+      </div>
+      <div class="draw-bar edit" id="draw-bar" role="toolbar" aria-label="Dibujo">
+        <button type="button" class="btn sm" data-dtool="pen" aria-pressed="true">Lápiz</button>
+        <button type="button" class="btn sm" data-dtool="erase" aria-pressed="false">Borrador</button>
+        <span class="sep"></span>
+        <button type="button" class="clr" data-dcolor="#e0262b" aria-label="Rojo" aria-pressed="true" style="background:#e0262b"></button>
+        <button type="button" class="clr" data-dcolor="#1f5fd1" aria-label="Azul" aria-pressed="false" style="background:#1f5fd1"></button>
+        <button type="button" class="clr" data-dcolor="#13a05a" aria-label="Verde" aria-pressed="false" style="background:#13a05a"></button>
+        <button type="button" class="clr" data-dcolor="#f08a00" aria-label="Naranja" aria-pressed="false" style="background:#f08a00"></button>
+        <button type="button" class="clr" data-dcolor="#1b2329" aria-label="Negro" aria-pressed="false" style="background:#1b2329"></button>
+        <span class="sep"></span>
+        <button type="button" class="wd" data-dsize="2" aria-label="Fino" aria-pressed="false"><i style="width:4px;height:4px"></i></button>
+        <button type="button" class="wd" data-dsize="4" aria-label="Medio" aria-pressed="true"><i style="width:7px;height:7px"></i></button>
+        <button type="button" class="wd" data-dsize="8" aria-label="Grueso" aria-pressed="false"><i style="width:12px;height:12px"></i></button>
+        <span class="sep"></span>
+        <button type="button" class="btn sm" data-dact="undo">Deshacer</button>
+        <button type="button" class="btn sm" data-dact="redo">Rehacer</button>
+        <button type="button" class="btn sm" data-dact="clear">Borrar todo</button>
+        <button type="button" class="btn sm" data-dact="png">Imagen</button>
+        <button type="button" class="btn sm acc" data-dact="done">Listo</button>
+      </div>
+      <div class="draw-bar view" id="sk-bar" role="toolbar" aria-label="Dibujo guardado">
+        <span class="sk-name" id="sk-title"></span>
+        <button type="button" class="btn sm" data-dact="edit">Editar</button>
+        <button type="button" class="btn sm" data-dact="png">Imagen</button>
+        <button type="button" class="btn sm" data-dact="delete">Borrar dibujo</button>
+        <button type="button" class="btn sm acc" data-dact="close">Cerrar</button>
+      </div>
+      <div class="sk-list" id="sk-list" hidden></div>
       <div class="hint" id="hint">Arrastra: girar · Rueda presionada o clic der.: mover · Rueda: zoom al cursor · Clic: seleccionar</div>
     </section>
     <aside class="panel" aria-label="Panel">
@@ -1238,6 +1299,7 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
 let tween = null;
 const FOV_PERSP = 38, FOV_ORTHO = 9;
 function flyTo(pos, target, ms = 650, fov = FOV_PERSP) {
+  if (stage.classList.contains('drawing') || stage.classList.contains('sketchview')) return;
   if (reduceMotion) { camera.position.copy(pos); controls.target.copy(target); camera.fov = fov; camera.updateProjectionMatrix(); controls.update(); markDirty(); return; }
   tween = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pos.clone(), t1: target.clone(), f0: camera.fov, f1: fov, start: performance.now(), ms };
 }
@@ -2178,6 +2240,217 @@ $('#legend .lg-x').addEventListener('click', ev => {
   ev.preventDefault(); ev.stopPropagation();
   state.layers.simbologia = false; applyLayerVisibility(); renderLayersTab();
 });
+
+/* =====================================================================
+   17. Dibujo a mano alzada sobre el modelo (Apple Pencil, dedo o mouse)
+   Mientras se dibuja, la vista queda fija para que el trazo no se mueva. Con «Listo» el dibujo se guarda en este
+   navegador junto con su vista; desde «Dibujos» se abre de nuevo, se edita, se exporta como imagen o se borra.
+   ===================================================================== */
+const DRAW_KEY = 'conexiones-villahermosa-dibujos';
+const ov = $('#draw-ov'), octx = ov.getContext('2d');
+const draw = { mode: null, tool: 'pen', color: '#e0262b', size: 4, sheet: null, cur: null, penSeen: false, redo: [] };
+let sketches = (() => { try { const v = JSON.parse(localStorage.getItem(DRAW_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } })();
+function saveSketches() { try { localStorage.setItem(DRAW_KEY, JSON.stringify(sketches)); } catch (e) { /* sin espacio o sin almacenamiento: quedan mientras la página esté abierta */ } }
+const r1 = v => Math.round(v * 10) / 10, r2 = v => Math.round(v * 100) / 100;
+const camSnap = () => ({ p: camera.position.toArray(), t: controls.target.toArray(), f: camera.fov });
+function applyCam(c) {
+  tween = null;
+  camera.position.fromArray(c.p); controls.target.fromArray(c.t); camera.fov = c.f; camera.updateProjectionMatrix(); controls.update(); markDirty();
+}
+function sizeOverlay() {
+  const r = stage.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 3);
+  const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+  if (ov.width !== w || ov.height !== h) { ov.width = w; ov.height = h; }
+  redrawOverlay();
+}
+new ResizeObserver(() => { if (draw.mode) sizeOverlay(); }).observe(stage);
+const lineW = (st, pr) => st.s * (st.t === 'pen' ? 0.35 + 1.3 * pr : 1);
+function paintSeg(ctx, st, i, sx, sy) {   // segmento que termina en el punto i (cada punto ocupa 3 números: x, y, presión)
+  const p = st.p, k = (sx + sy) / 2;
+  ctx.save();
+  ctx.globalCompositeOperation = st.t === 'erase' ? 'destination-out' : 'source-over';
+  ctx.strokeStyle = ctx.fillStyle = st.t === 'erase' ? '#000' : st.c;
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  if (i === 0) { ctx.beginPath(); ctx.arc(p[0] * sx, p[1] * sy, lineW(st, p[2]) * k / 2, 0, Math.PI * 2); ctx.fill(); }
+  else { ctx.beginPath(); ctx.lineWidth = lineW(st, (p[i - 1] + p[i + 2]) / 2) * k; ctx.moveTo(p[i - 3] * sx, p[i - 2] * sy); ctx.lineTo(p[i] * sx, p[i + 1] * sy); ctx.stroke(); }
+  ctx.restore();
+}
+function paintStroke(ctx, st, sx, sy) { for (let i = 0; i < st.p.length; i += 3) paintSeg(ctx, st, i, sx, sy); }
+const scaleOf = () => [ov.width / draw.sheet.W, ov.height / draw.sheet.H];
+function redrawOverlay() {
+  octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, ov.width, ov.height);
+  if (!draw.sheet) return;
+  const [sx, sy] = scaleOf();
+  for (const st of draw.sheet.strokes) paintStroke(octx, st, sx, sy);
+  if (draw.cur) paintStroke(octx, draw.cur, sx, sy);
+}
+function ptFrom(ev) {
+  const r = ov.getBoundingClientRect();
+  return [(ev.clientX - r.left) * draw.sheet.W / r.width, (ev.clientY - r.top) * draw.sheet.H / r.height, ev.pointerType === 'pen' ? Math.max(0.05, ev.pressure || 0.5) : 0.5];
+}
+ov.addEventListener('pointerdown', ev => {
+  if (draw.mode !== 'edit' || draw.cur) return;
+  if (ev.pointerType === 'pen') draw.penSeen = true;
+  else if (ev.pointerType === 'touch' && draw.penSeen) return;          // con el Apple Pencil, la palma y los dedos no dibujan
+  ev.preventDefault();
+  try { ov.setPointerCapture(ev.pointerId); } catch (e) { /* puntero sintético */ }
+  const q = ptFrom(ev);
+  draw.cur = { t: draw.tool, c: draw.color, s: draw.tool === 'erase' ? draw.size * 5 : draw.size, p: [r1(q[0]), r1(q[1]), r2(q[2])], id: ev.pointerId };
+  draw.redo = [];
+  const [sx, sy] = scaleOf(); paintSeg(octx, draw.cur, 0, sx, sy);
+});
+ov.addEventListener('pointermove', ev => {
+  const st = draw.cur; if (!st || ev.pointerId !== st.id) return;
+  ev.preventDefault();
+  const list = (ev.getCoalescedEvents && ev.getCoalescedEvents()) || [];
+  const [sx, sy] = scaleOf();
+  for (const e of list.length ? list : [ev]) {
+    const q = ptFrom(e), n = st.p.length;
+    if (Math.hypot(q[0] - st.p[n - 3], q[1] - st.p[n - 2]) < 0.6) continue;
+    st.p.push(r1(q[0]), r1(q[1]), r2(q[2])); paintSeg(octx, st, st.p.length - 3, sx, sy);
+  }
+});
+function endStroke(ev) {
+  const st = draw.cur; if (!st || ev.pointerId !== st.id) return;
+  draw.cur = null; delete st.id; draw.sheet.strokes.push(st); updateDrawBar();
+}
+ov.addEventListener('pointerup', endStroke); ov.addEventListener('pointercancel', endStroke);
+ov.addEventListener('contextmenu', ev => ev.preventDefault());
+
+function updateDrawBar() {
+  for (const b of $$('#draw-bar [data-dtool]')) b.setAttribute('aria-pressed', String(b.dataset.dtool === draw.tool));
+  for (const b of $$('#draw-bar [data-dcolor]')) b.setAttribute('aria-pressed', String(b.dataset.dcolor === draw.color));
+  for (const b of $$('#draw-bar [data-dsize]')) b.setAttribute('aria-pressed', String(+b.dataset.dsize === draw.size));
+  const n = draw.sheet ? draw.sheet.strokes.length : 0;
+  $('#draw-bar [data-dact="undo"]').disabled = !n; $('#draw-bar [data-dact="clear"]').disabled = !n;
+  $('#draw-bar [data-dact="redo"]').disabled = !draw.redo.length;
+  $('#sk-n').textContent = sketches.length; $('#sk-open').hidden = !sketches.length;
+}
+function startDrawing(sheet) {
+  closeSkList();
+  if (sheet) applyCam(sheet.cam);
+  else {
+    const r = stage.getBoundingClientRect();
+    const num = 1 + sketches.reduce((m, s) => Math.max(m, +(/(\d+)$/.exec(s.name) || [0, 0])[1]), 0);
+    sheet = { id: Date.now().toString(36), name: `Dibujo ${num}`, date: Date.now(), cam: camSnap(), W: r.width, H: r.height, strokes: [] };
+  }
+  tween = null;
+  draw.sheet = sheet; draw.mode = 'edit'; draw.redo = []; draw.cur = null;
+  controls.enabled = false; stage.classList.remove('sketchview'); stage.classList.add('drawing');
+  sizeOverlay(); updateDrawBar(); markDirty();
+}
+function exitDraw() {
+  draw.mode = null; draw.sheet = null; draw.cur = null; controls.enabled = true;
+  stage.classList.remove('drawing', 'sketchview'); redrawOverlay(); updateDrawBar(); markDirty();
+}
+function finishDrawing() {
+  const sh = draw.sheet;
+  if (sh && sh.strokes.length) {
+    sh.date = Date.now(); sh.thumb = makeImage(320, 'image/jpeg', 0.72);
+    const i = sketches.findIndex(s => s.id === sh.id);
+    if (i >= 0) sketches[i] = sh; else sketches.push(sh);
+    saveSketches();
+  } else if (sh) { const i = sketches.findIndex(s => s.id === sh.id); if (i >= 0) { sketches.splice(i, 1); saveSketches(); } }
+  exitDraw();
+}
+function openSketch(id) {
+  const sh = sketches.find(s => s.id === id); if (!sh) return;
+  closeSkList(); applyCam(sh.cam);
+  draw.sheet = sh; draw.mode = 'view'; draw.cur = null;
+  controls.enabled = false; stage.classList.remove('drawing'); stage.classList.add('sketchview');
+  $('#sk-title').textContent = sh.name; sizeOverlay(); markDirty();
+}
+function deleteSketch(id) {
+  const i = sketches.findIndex(s => s.id === id); if (i < 0) return;
+  if (!confirm(`¿Borrar «${sketches[i].name}»?`)) return;
+  sketches.splice(i, 1); saveSketches();
+  if (draw.sheet && draw.sheet.id === id) exitDraw();
+  updateDrawBar(); if (!$('#sk-list').hidden) renderSkList();
+}
+function renderSkList() {
+  const L = $('#sk-list');
+  if (!sketches.length) { L.hidden = true; return; }
+  const fmt = d => new Date(d).toLocaleString('es-MX', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  L.innerHTML = `<h3>Dibujos guardados</h3>` + [...sketches].reverse().map(s => `<div class="sk-item" data-sk="${esc(s.id)}" tabindex="0">
+    ${s.thumb ? `<img src="${s.thumb}" alt="">` : '<span></span>'}<div><b>${esc(s.name)}</b><small>${fmt(s.date)} · ${s.strokes.length} trazos</small></div>
+    <button type="button" class="btn sm" data-skdel="${esc(s.id)}" aria-label="Borrar ${esc(s.name)}">×</button></div>`).join('');
+  L.hidden = false;
+}
+function closeSkList() { $('#sk-list').hidden = true; }
+
+// Imagen: modelo + rótulos + dibujo
+function drawLabels(ctx, k) {
+  const sr = stage.getBoundingClientRect();
+  for (const el of labelRenderer.domElement.children) {
+    if (el.style.display === 'none' || !el.offsetParent) continue;
+    const r = el.getBoundingClientRect(); if (r.width < 1 || r.right < sr.left || r.left > sr.right || r.bottom < sr.top || r.top > sr.bottom) continue;
+    const cs = getComputedStyle(el), x = (r.left - sr.left) * k, y = (r.top - sr.top) * k, w = r.width * k, h = r.height * k;
+    const bg = cs.backgroundColor, bc = cs.borderTopColor, bw = parseFloat(cs.borderTopWidth) || 0, rad = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, h / 2) * k;
+    ctx.save(); ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, rad) : ctx.rect(x, y, w, h);
+    if (bg && !/rgba\(.*, 0\)$/.test(bg) && bg !== 'transparent') { ctx.fillStyle = bg; ctx.fill(); }
+    if (bw) { ctx.lineWidth = bw * k; ctx.strokeStyle = bc; ctx.stroke(); }
+    const lines = el.innerText.split('\n').map(s => s.trim()).filter(Boolean);
+    ctx.fillStyle = cs.color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const fs = parseFloat(cs.fontSize) * k; ctx.font = `600 ${fs}px ${cs.fontFamily}`;
+    lines.forEach((s, i) => ctx.fillText(s, x + w / 2, y + h / 2 + (i - (lines.length - 1) / 2) * fs * 1.15));
+    ctx.restore();
+  }
+}
+function makeImage(maxW, type = 'image/png', q) {
+  renderer.render(scene, camera); labelRenderer.render(scene, camera);
+  const src = renderer.domElement, sr = stage.getBoundingClientRect();
+  const k0 = src.width / sr.width, k = maxW ? Math.min(1, maxW / src.width) : 1;
+  const c = document.createElement('canvas'); c.width = Math.round(src.width * k); c.height = Math.round(src.height * k);
+  const x = c.getContext('2d');
+  x.fillStyle = cssVar('--scene') || '#e1e6e9'; x.fillRect(0, 0, c.width, c.height);
+  x.drawImage(src, 0, 0, c.width, c.height);
+  drawLabels(x, k0 * k);
+  if (draw.sheet) x.drawImage(ov, 0, 0, c.width, c.height);
+  return c.toDataURL(type, q);
+}
+function dataURLtoBlob(u) { const [h, b] = u.split(','); const bin = atob(b), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], { type: h.slice(5, h.indexOf(';')) }); }
+function exportImage() {
+  const name = `Villahermosa_${(draw.sheet ? draw.sheet.name : 'vista').replace(/\s+/g, '_')}.png`;
+  const url = makeImage(0, 'image/png');
+  try {
+    const file = new File([dataURLtoBlob(url)], name, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: name }).catch(() => {}); return; }
+  } catch (e) { /* sin compartir: se descarga */ }
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+
+// botones
+$('#draw-start').addEventListener('click', () => startDrawing());
+$('#sk-open').addEventListener('click', () => { if ($('#sk-list').hidden) renderSkList(); else closeSkList(); });
+$('#sk-list').addEventListener('click', ev => {
+  const del = ev.target.closest('[data-skdel]'); if (del) { ev.stopPropagation(); deleteSketch(del.dataset.skdel); return; }
+  const it = ev.target.closest('[data-sk]'); if (it) openSketch(it.dataset.sk);
+});
+for (const bar of ['#draw-bar', '#sk-bar']) $(bar).addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b || b.disabled) return;
+  if (b.dataset.dtool) draw.tool = b.dataset.dtool;
+  else if (b.dataset.dcolor) { draw.color = b.dataset.dcolor; draw.tool = 'pen'; }
+  else if (b.dataset.dsize) draw.size = +b.dataset.dsize;
+  else {
+    const a = b.dataset.dact, sh = draw.sheet;
+    if (a === 'undo' && sh && sh.strokes.length) { draw.redo.push(sh.strokes.pop()); redrawOverlay(); }
+    else if (a === 'redo' && sh && draw.redo.length) { sh.strokes.push(draw.redo.pop()); redrawOverlay(); }
+    else if (a === 'clear' && sh && sh.strokes.length && confirm('¿Borrar todo el dibujo?')) { draw.redo = []; sh.strokes = []; redrawOverlay(); }
+    else if (a === 'png') exportImage();
+    else if (a === 'done') finishDrawing();
+    else if (a === 'edit' && sh) startDrawing(sh);
+    else if (a === 'delete' && sh) deleteSketch(sh.id);
+    else if (a === 'close') exitDraw();
+  }
+  updateDrawBar();
+});
+document.addEventListener('keydown', ev => {
+  if (draw.mode !== 'edit') return;
+  const mod = ev.ctrlKey || ev.metaKey;
+  if (mod && ev.key.toLowerCase() === 'z') { ev.preventDefault(); $(`#draw-bar [data-dact="${ev.shiftKey ? 'redo' : 'undo'}"]`).click(); }
+  else if (ev.key === 'Escape') finishDrawing();
+});
+updateDrawBar();
 
 /* ---------- arranque ---------- */
 applyTheme(); renderLegend();
