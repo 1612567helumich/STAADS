@@ -937,7 +937,7 @@ function ghostColumn(p, y0, y1, kind) {
 /* ---------- 6b-bis. Desplante: grout bajo la placa base y 4 anclas Ø3/4″ ---------- */
 const desplanteRoot = new THREE.Group(); scene.add(desplanteRoot);
 const groutMat = new THREE.MeshStandardMaterial({ color: 0xa27b55, roughness: 0.95, metalness: 0, side: THREE.DoubleSide });
-const anclaMat = new THREE.MeshStandardMaterial({ color: 0x3b4349, roughness: 0.45, metalness: 0.4 });
+const anclaMat = new THREE.MeshStandardMaterial({ color: 0x262c31, roughness: 0.45, metalness: 0.4, transparent: true, opacity: 1 });   // se dibuja después del firme (se ve a través)
 const tuercaMat = new THREE.MeshStandardMaterial({ color: 0x69737b, roughness: 0.4, metalness: 0.4 });
 // perfil (X, Y en cm) extruido en Z de z0 a z1 (cm)
 function profileSolid(pts, z0, z1, mat) {
@@ -973,7 +973,7 @@ function buildDesplante(p) {
     const x = p.x + sx * ANCLA.sep / 10, z = p.z + sz * ANCLA.sep / 10;
     const y0 = terreno(x) - FIRME_CM + ANCLA.rec, y1 = plateTop + 5;
     const rod = new THREE.Mesh(new THREE.CylinderGeometry(ANCLA.d / 2000, ANCLA.d / 2000, (y1 - y0) / 100, 14), anclaMat);
-    rod.position.copy(S(x, (y0 + y1) / 2, z));
+    rod.position.copy(S(x, (y0 + y1) / 2, z)); rod.renderOrder = 3;
     const washer = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.006, 20), tuercaMat);
     washer.position.copy(S(x, plateTop + 0.3, z));
     const nut = new THREE.Mesh(new THREE.CylinderGeometry(0.0183, 0.0183, 0.019, 6), tuercaMat);
@@ -1195,11 +1195,53 @@ const firmeRoot = new THREE.Group(); scene.add(firmeRoot);
 (function buildFirme() {
   const M = 50, x0 = -851 - M, x1 = 249 + M, z0 = -1556 - M, z1 = -656 + M;   // cm: 50 cm más allá de los ejes
   const pts = [...terrenoPts(x0, x1), ...terrenoPts(x1, x0).map(([x, y]) => [x, y - FIRME_CM])];
-  const mat = new THREE.MeshStandardMaterial({ color: 0xb3aea4, roughness: 0.95, transparent: true, opacity: 0.58, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 });
+  const mat = new THREE.MeshStandardMaterial({ color: 0x7b766e, roughness: 0.95, transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 });
   const slab = profileSolid(pts, z0, z1, mat); slab.raycast = () => {};
-  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(slab.geometry, 10), new THREE.LineBasicMaterial({ color: 0x5f6468, transparent: true, opacity: 0.9 }));
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(slab.geometry, 10), new THREE.LineBasicMaterial({ color: 0x3f4448, transparent: true, opacity: 0.9 }));
   edges.position.copy(slab.position); edges.raycast = () => {};
   firmeRoot.add(slab, edges);
+})();
+
+/* ---------- 6e-ter. Piso elevado y sus apoyos (plano 001_SAYER_DESNIVEL_R1.0) ----------
+   Representativo. Piso autonivelante con N.P.T. ±0.00 a 330 mm sobre el firme del eje 4 (+33 cm en este visor).
+   Pedestales ajustables a cada 1219.2 mm (4 ft) en las dos direcciones: placa base 200×200×6, tubo Ø48 de 200/300/400/500 mm
+   según la altura y conector con placa; en X donde los marca el corte (10.5 cm a la derecha del eje 2), en Z repartidos
+   igual entre los ejes A y C. Se omiten los que caerían sobre la placa base de una columna. Encima, cuerdas 41×41 y
+   triplay + piso tachonado (21 mm) hasta el N.P.T.; el piso llega a 8.95 cm fuera de los ejes extremos. */
+const PISO = { npt: 33, mod: 121.92, borde: 8.95, cuerda: 4.1, deck: 2.1, x0: -451 + 10.5, z0: -1556 + (900 - 7 * 121.92) / 2 };
+const pisoRoot = new THREE.Group(), apoyosRoot = new THREE.Group(); scene.add(pisoRoot, apoyosRoot);
+(function buildPiso() {
+  const X0 = -851 - PISO.borde, X1 = 249 + PISO.borde, Z0 = -1556 - PISO.borde, Z1 = -656 + PISO.borde;   // cm
+  const yC1 = PISO.npt - PISO.deck, yC0 = yC1 - PISO.cuerda, yHead = yC0 - 0.6;                          // cm: cuerdas y placa del conector
+  const along = (a0, lo, hi) => { const out = []; for (let v = a0 - Math.floor((a0 - lo) / PISO.mod) * PISO.mod; v <= hi + 1e-6; v += PISO.mod) out.push(v); return out; };
+  const xs = along(PISO.x0, X0 + 10, X1 - 10), zs = along(PISO.z0, Z0 + 10, Z1 - 10);
+  const pts = [];
+  for (const x of xs) for (const z of zs) if (!POS.some(p => Math.abs(p.x - x) < 25 && Math.abs(p.z - z) < 25)) pts.push([x, z]);
+  const mPed = new THREE.MeshStandardMaterial({ color: 0xa9b4bc, roughness: 0.45, metalness: 0.35 });
+  const mCuerda = new THREE.MeshStandardMaterial({ color: 0x8796a3, roughness: 0.5, metalness: 0.3 });
+  const inst = geo => { const m = new THREE.InstancedMesh(geo, mPed, pts.length); apoyosRoot.add(m); return m; };
+  const base = inst(new THREE.BoxGeometry(0.2, 0.006, 0.2)), head = inst(new THREE.BoxGeometry(0.15, 0.006, 0.15));
+  const tube = inst(new THREE.CylinderGeometry(0.024, 0.024, 1, 16)), rod = inst(new THREE.CylinderGeometry(0.0095, 0.0095, 1, 10));
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3();
+  pts.forEach(([x, z], i) => {
+    const yb = terreno(x), H = yC0 - yb;                                            // cm: del firme a las cuerdas
+    const L = Math.min(50, Math.max(20, Math.floor((H - 4.5) / 10) * 10));          // tubo de 200/300/400/500 mm
+    const set = (mesh, y, sy) => { M.compose(S(x, y, z), Q, V.set(1, sy, 1)); mesh.setMatrixAt(i, M); };
+    set(base, yb + 0.3, 1); set(tube, yb + 0.6 + L / 2, L / 100);
+    set(rod, (yb + 0.6 + L + yHead) / 2, (yHead - yb - 0.6 - L) / 100); set(head, yHead + 0.3, 1);
+  });
+  const c = PISO.cuerda / 100, yc = (yC0 + yC1) / 2;
+  for (const x of xs) { const m = new THREE.Mesh(new THREE.BoxGeometry(c, c, (Z1 - Z0) / 100), mCuerda); m.position.copy(S(x, yc, (Z0 + Z1) / 2)); apoyosRoot.add(m); }
+  for (const z of zs) { const m = new THREE.Mesh(new THREE.BoxGeometry((X1 - X0) / 100, c, c), mCuerda); m.position.copy(S((X0 + X1) / 2, yc, z)); apoyosRoot.add(m); }
+  // piso: traslúcido y dibujado al final, para que debajo se sigan viendo apoyos, placas y anclas
+  const deck = new THREE.Mesh(new THREE.BoxGeometry((X1 - X0) / 100, PISO.deck / 100, (Z1 - Z0) / 100),
+    new THREE.MeshStandardMaterial({ color: 0xd2bf98, roughness: 0.85, transparent: true, opacity: 0.6, depthWrite: false }));
+  deck.position.copy(S((X0 + X1) / 2, PISO.npt - PISO.deck / 2, (Z0 + Z1) / 2)); deck.renderOrder = 5;
+  const deckEdges = new THREE.LineSegments(new THREE.EdgesGeometry(deck.geometry), new THREE.LineBasicMaterial({ color: 0x7a6a4e }));
+  deckEdges.position.copy(deck.position); deckEdges.renderOrder = 5;
+  pisoRoot.add(deck, deckEdges);
+  for (const r of [pisoRoot, apoyosRoot]) r.traverse(o => { o.raycast = () => {}; });
+  pisoRoot.userData = { n: pts.length, xs, zs };
 })();
 
 /* =====================================================================
@@ -1207,7 +1249,7 @@ const firmeRoot = new THREE.Group(); scene.add(firmeRoot);
    ===================================================================== */
 const state = {
   assign: loadAssign(), sel: '1-A', part: null, level: 'all', tab: 'col', align: true, finding: null, hss: 'staad', barMode: loadBarMode(), secIso: null,
-  layers: { plates: true, solids: true, conn: true, mez: true, cub: true, arm: true, larg: true, fach: true, colstaad: true, losa: false, muros: false, labels: true, grid: true, firme: true, simbologia: loadSimb(), marks: true },
+  layers: { plates: true, solids: true, conn: true, mez: true, cub: true, arm: true, larg: true, fach: true, colstaad: true, losa: false, muros: false, labels: true, grid: true, firme: true, pisoelev: true, apoyos: true, simbologia: loadSimb(), marks: true },
 };
 let ANA = {};
 const labelObjs = new Map();
@@ -1352,13 +1394,16 @@ const LAYERS = [
   ['losa', 'Losa de mezzanine (Structucrete)', '#9aa9b4'],
   ['muros', 'Muros Megawall', '#c7b79a'],
   ['labels', 'Rótulos de marca', '#19222a'],
-  ['grid', 'Ejes y piso', '#8c99a3'],
-  ['firme', 'Firme de concreto 20 cm', '#b3aea4'],
+  ['grid', 'Ejes y terreno', '#8c99a3'],
+  ['firme', 'Firme de concreto 20 cm', '#7b766e'],
+  ['pisoelev', 'Piso elevado (N.P.T. +33 cm)', '#d2bf98'],
+  ['apoyos', 'Apoyos del piso: pedestales y cuerdas a 1.22 m', '#8796a3'],
   ['simbologia', 'Cuadro de simbología', '#5f6b74'],
 ];
 function applyLayerVisibility() {
   const L = state.layers;
   plateRoot.visible = L.plates; ghostRoot.visible = L.plates; desplanteRoot.visible = L.plates; firmeRoot.visible = L.firme !== false;
+  pisoRoot.visible = L.pisoelev !== false; apoyosRoot.visible = L.apoyos !== false;
   for (const ln of lineObjs) ln.visible = !!L[ln.userData.layer] && state.barMode === 'lin';
   if (shellObjs._STRUCTUCRETE) shellObjs._STRUCTUCRETE.visible = L.losa;
   if (shellObjs._MUROS_MW) shellObjs._MUROS_MW.visible = L.muros;
