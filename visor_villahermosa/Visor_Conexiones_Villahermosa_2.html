@@ -421,6 +421,20 @@ for (const [zl, z] of GZ) for (const [xl, x] of GX) {
 const POSBY = Object.fromEntries(POS.map(p => [p.id, p]));
 const COLNODES = new Set(POS.flatMap(p => [p.nFac, p.nMez, p.nCub].filter(Boolean)));
 
+/* ---------- 2b. Terreno inclinado, firme de concreto y desplante de columnas ----------
+   Terreno: 0 en el eje 4 (X = 249) y −38 cm en el eje 1 (X = −851), lineal entre ejes y plano fuera de ellos.
+   El firme de concreto (20 cm) tiene su cara superior en ese nivel. La placa base queda horizontal sobre una cama
+   de grout en trapecio (costados a 45°) de 2.5 cm en su lado alto. Cada columna (y su barra STAAD) llega a su placa. */
+const TERRENO = { xA: 249, yA: 0, xB: -851, yB: -38 };                       // cm: eje 4 → eje 1
+const terreno = x => TERRENO.yA + (TERRENO.yB - TERRENO.yA) * Math.min(1, Math.max(0, (x - TERRENO.xA) / (TERRENO.xB - TERRENO.xA)));
+const FIRME_CM = 20, PB_HALF_CM = 15, GROUT_MIN_CM = 2.5;                     // firme; media placa PB-01 (300 mm); grout en el lado alto
+const ANCLA = { d: 19.05, sep: 110, rec: 5 };                                 // Ø3/4″ (mm) en los barrenos a ±110 mm; recubrimiento al fondo del firme (cm)
+for (const p of POS) {
+  p.yPB = Math.max(terreno(p.x - PB_HALF_CM), terreno(p.x + PB_HALF_CM)) + GROUT_MIN_CM;   // cm: cara inferior de la placa base
+  p.dyBase = p.yPB * 10;                                                      // mm respecto al nudo STAAD original (Y = 0)
+  J[p.nBase] = [J[p.nBase][0], p.yPB, J[p.nBase][2]];
+}
+
 /* =====================================================================
    3. Planos de taller (PDF) — piezas y marcas
    ===================================================================== */
@@ -653,7 +667,7 @@ function basis(ax, ay, az, t) { const m = new THREE.Matrix4(); m.set(ax[0], ay[0
 const mFlange = (f, yTop, t) => { const [nu, nv] = FN[f], [tu, tv] = tanOf(f); return basis([nu, 0, -nv], [tu, 0, -tv], [0, 1, 0], [HALF * nu, yTop - t, -HALF * nv]); };
 const mTab = (f, yBot, off, t) => { const [nu, nv] = FN[f], [tu, tv] = tanOf(f); const o = off + t / 2; return basis([nu, 0, -nv], [0, 1, 0], [-tu, 0, tv], [HALF * nu + tu * o, yBot, -(HALF * nv + tv * o)]); };
 const mPlan = (A, c, yTop, t) => basis([A[0], 0, -A[2]], [A[1], 0, -A[3]], [0, 1, 0], [c[0], yTop - t, -c[1]]);
-const mHSS = () => basis([1, 0, 0], [0, 0, -1], [0, 1, 0], [0, 15.9, 0]);
+const mHSS = (dy = 0) => basis([1, 0, 0], [0, 0, -1], [0, 1, 0], [0, 15.9 + dy, 0]);
 const mClip = y => basis([1, 0, 0], [0, 1, 0], [0, 0, 1], [-20.8, y, -1.35]);
 
 /* =====================================================================
@@ -731,12 +745,13 @@ function buildAssembly(p, markId, k) {
     return mesh;
   };
   const hssTop = 15.9 + mk.L;
-  add(mk.base, mk.base, 15.9, mPlan([1, 0, 0, 1], [0, 0], 15.9, 15.9), { lvl: 'base', role: 'base', y: 15.9, label: 'Placa base' });
+  const dyB = p.dyBase || 0;     // la placa base baja hasta el firme y el HSS crece lo mismo hacia abajo
+  add(mk.base, mk.base, 15.9, mPlan([1, 0, 0, 1], [0, 0], 15.9 + dyB, 15.9), { lvl: 'base', role: 'base', y: 15.9 + dyB, label: 'Placa base' });
   // PB-01: 8 cartabones de 1/4″ en el plano de las paredes del HSS. En columnas de fachada va la pieza 1 modificada
   // (74×75): su borde superior queda a 90.9 mm y libra 5.5 mm al cartabón de asiento (detalle de cartabones del esquema).
   const cb = mk.fac ? { part: 'CART-PB01M', h: 75, label: 'Cartabón de base 74×75 (pieza 1 modificada)' } : { part: 'CART-PB01', h: 100, label: 'Cartabón de base 74×100' };
-  for (const f of ['E', 'N', 'W', 'S']) for (const off of [-73.025, 73.025]) add(cb.part, cb.part, 6.35, mTab(f, 15.9, off, 6.35), { lvl: 'base', face: f, role: 'cartabon', y: 15.9 + cb.h, label: cb.label });
-  add('P025SVH001', 'HSS', mk.L, mHSS(), { lvl: 'col', role: 'hss', y: hssTop, label: `HSS 6″×6″×1/4″ L=${mk.L} mm` });
+  for (const f of ['E', 'N', 'W', 'S']) for (const off of [-73.025, 73.025]) add(cb.part, cb.part, 6.35, mTab(f, 15.9 + dyB, off, 6.35), { lvl: 'base', face: f, role: 'cartabon', y: 15.9 + dyB + cb.h, label: cb.label });
+  add('P025SVH001', 'HSS', mk.L - dyB, mHSS(dyB), { lvl: 'col', role: 'hss', y: hssTop, label: dyB ? `HSS 6″×6″×1/4″ L=${Math.round(mk.L - dyB)} mm (plano ${mk.L} ${dyB < 0 ? '+' : '−'} ${Math.abs(Math.round(dyB))} por el desplante)` : `HSS 6″×6″×1/4″ L=${mk.L} mm` });
   add('P038SVH003', 'P038SVH003', 6.4, mPlan([1, 0, 0, 1], [0, 0], hssTop + 6.4, 6.4), { lvl: mk.L > 5000 ? 'cub' : 'mez', role: 'tapa', y: hssTop + 6.4, label: 'Tapa' });
   // caras (locales) donde STAAD trae la viga IR W8X10 en el mezzanine: llevan las piezas 17 y 18
   const w8Local = new Set(p.beams.mez.filter(d => secName(d.mid) === 'W8X10').map(d => Object.keys(L2G[k]).find(kk => L2G[k][kk] === d.dir)).filter(Boolean));
@@ -852,6 +867,56 @@ function ghostColumn(p, y0, y1, kind) {
   mesh.position.copy(S(p.x, 0, p.z)); mesh.position.y = (y0 + y1) / 2000;
   mesh.userData = { kind: 'ghost', pos: p.id, y0, y1, ghost: kind };
   return mesh;
+}
+
+/* ---------- 6b-bis. Desplante: grout bajo la placa base y 4 anclas Ø3/4″ ---------- */
+const desplanteRoot = new THREE.Group(); scene.add(desplanteRoot);
+const groutMat = new THREE.MeshStandardMaterial({ color: 0xa27b55, roughness: 0.95, metalness: 0, side: THREE.DoubleSide });
+const anclaMat = new THREE.MeshStandardMaterial({ color: 0x3b4349, roughness: 0.45, metalness: 0.4 });
+const tuercaMat = new THREE.MeshStandardMaterial({ color: 0x69737b, roughness: 0.4, metalness: 0.4 });
+// perfil (X, Y en cm) extruido en Z de z0 a z1 (cm)
+function profileSolid(pts, z0, z1, mat) {
+  const sh = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2((x - CX) / 100, y / 100)));
+  const mesh = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: (z1 - z0) / 100, bevelEnabled: false }), mat);
+  mesh.position.z = (z0 - CZ) / 100;
+  return mesh;
+}
+// cara superior del firme de x0 a x1 (cm), con el quiebre de los ejes extremos si cae dentro
+function terrenoPts(x0, x1) {
+  const lo = Math.min(x0, x1), hi = Math.max(x0, x1);
+  const xs = [x0, x1, ...[TERRENO.xA, TERRENO.xB].filter(x => x > lo && x < hi)].sort((a, b) => (x1 > x0 ? a - b : b - a));
+  return xs.map(x => [x, terreno(x)]);
+}
+function buildDesplante(p) {
+  const g = new THREE.Group(); g.userData = { kind: 'desplante', pos: p.id };
+  const h = PB_HALF_CM;
+  // grout en trapecio: arriba la huella de la placa (horizontal); cada esquina baja a 45° hasta el firme
+  const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+  const top = corners.map(([sx, sz]) => S(p.x + sx * h, p.yPB, p.z + sz * h));
+  const bot = corners.map(([sx, sz]) => {
+    const t = p.yPB - terreno(p.x + sx * h), xb = p.x + sx * (h + t), zb = p.z + sz * (h + t);
+    return S(xb, terreno(xb) - 0.35, zb);     // 3.5 mm dentro del firme para que no quede luz en el quiebre de los ejes extremos
+  });
+  const v = [...top, ...bot], tri = [0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7];
+  for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; tri.push(i, j, 4 + j, i, 4 + j, 4 + i); }
+  const gg = new THREE.BufferGeometry().setFromPoints(tri.map(i => v[i])); gg.computeVertexNormals();
+  const grout = new THREE.Mesh(gg, groutMat);
+  g.add(grout, new THREE.LineSegments(new THREE.EdgesGeometry(gg, 12), edgeMat));
+  // anclas: del firme (a 5 cm de su fondo) a 5 cm sobre la placa, con roldana y tuerca
+  const plateTop = p.yPB + 1.59;
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    const x = p.x + sx * ANCLA.sep / 10, z = p.z + sz * ANCLA.sep / 10;
+    const y0 = terreno(x) - FIRME_CM + ANCLA.rec, y1 = plateTop + 5;
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(ANCLA.d / 2000, ANCLA.d / 2000, (y1 - y0) / 100, 14), anclaMat);
+    rod.position.copy(S(x, (y0 + y1) / 2, z));
+    const washer = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.006, 20), tuercaMat);
+    washer.position.copy(S(x, plateTop + 0.3, z));
+    const nut = new THREE.Mesh(new THREE.CylinderGeometry(0.0183, 0.0183, 0.019, 6), tuercaMat);
+    nut.position.copy(S(x, plateTop + 0.6 + 0.95, z));
+    g.add(rod, washer, nut);
+  }
+  g.traverse(o => { o.raycast = () => {}; });
+  return g;
 }
 
 /* ---------- 6c. Barras STAAD: líneas por grupo + vigas principales en sólido ---------- */
@@ -1038,18 +1103,38 @@ const gridMat = new THREE.LineDashedMaterial({ color: 0x8c99a3, dashSize: 0.25, 
 function cssLabel(html, cls, pos) { const el = document.createElement('div'); el.className = cls; el.innerHTML = html; const o = new CSS2DObject(el); o.position.copy(pos); return o; }
 (function buildGrid() {
   const pts = [];
-  for (const [, x] of GX) { pts.push(S(x, 0, -1556 - 170), S(x, 0, -656 + 120)); }
-  for (const [, z] of GZ) { pts.push(S(-851 - 170, 0, z), S(249 + 120, 0, z)); }
+  for (const [, x] of GX) { pts.push(S(x, terreno(x) + 0.3, -1556 - 170), S(x, terreno(x) + 0.3, -656 + 120)); }
+  for (const [, z] of GZ) { const q = terrenoPts(-851 - 170, 249 + 120); for (let i = 0; i + 1 < q.length; i++) pts.push(S(q[i][0], q[i][1] + 0.3, z), S(q[i + 1][0], q[i + 1][1] + 0.3, z)); }
   const geo = new THREE.BufferGeometry().setFromPoints(pts);
   const ls = new THREE.LineSegments(geo, gridMat); ls.computeLineDistances(); gridRoot.add(ls);
-  for (const [l, x] of GX) gridBubbles.push(gridRoot.add(cssLabel(l, 'bubble', S(x, 0, -1556 - 215))).children.at(-1));
-  for (const [l, z] of GZ) gridBubbles.push(gridRoot.add(cssLabel(l, 'bubble', S(-851 - 215, 0, z))).children.at(-1));
-  const o = S(-851 - 140, 0, -656 + 170);
+  for (const [l, x] of GX) gridBubbles.push(gridRoot.add(cssLabel(l, 'bubble', S(x, terreno(x), -1556 - 215))).children.at(-1));
+  for (const [l, z] of GZ) gridBubbles.push(gridRoot.add(cssLabel(l, 'bubble', S(-851 - 215, terreno(-851 - 215), z))).children.at(-1));
+  const o = S(-851 - 140, terreno(-851 - 140), -656 + 170);
   const ax = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), o, 1.2, 0xc4561a, 0.18, 0.1);
   const az = new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1), o, 1.2, 0x2f6696, 0.18, 0.1);
   gridRoot.add(ax, az, cssLabel('+X STAAD', 'axis-tag', o.clone().add(new THREE.Vector3(1.45, 0, 0))), cssLabel('+Z STAAD', 'axis-tag', o.clone().add(new THREE.Vector3(0, 0, 1.4))));
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(16, 14), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.035, depthWrite: false }));
-  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.002; ground.raycast = () => {}; gridRoot.add(ground);
+  // piso: sigue el terreno (16 × 14 m), 2 mm abajo de la cara del firme
+  const gq = terrenoPts(CX - 800, CX + 800), gpos = [];
+  for (let i = 0; i + 1 < gq.length; i++) {
+    const [xa, ya] = gq[i], [xb, yb] = gq[i + 1];
+    const a = S(xa, ya - 0.2, CZ - 700), b = S(xb, yb - 0.2, CZ - 700), c = S(xb, yb - 0.2, CZ + 700), d = S(xa, ya - 0.2, CZ + 700);
+    gpos.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z, a.x, a.y, a.z, c.x, c.y, c.z, d.x, d.y, d.z);
+  }
+  const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(gpos, 3));
+  const ground = new THREE.Mesh(gg, new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.035, depthWrite: false, side: THREE.DoubleSide }));
+  ground.raycast = () => {}; gridRoot.add(ground);
+})();
+
+/* ---------- 6e-bis. Firme de concreto de 20 cm sobre el terreno ---------- */
+const firmeRoot = new THREE.Group(); scene.add(firmeRoot);
+(function buildFirme() {
+  const M = 50, x0 = -851 - M, x1 = 249 + M, z0 = -1556 - M, z1 = -656 + M;   // cm: 50 cm más allá de los ejes
+  const pts = [...terrenoPts(x0, x1), ...terrenoPts(x1, x0).map(([x, y]) => [x, y - FIRME_CM])];
+  const mat = new THREE.MeshStandardMaterial({ color: 0xb3aea4, roughness: 0.95, transparent: true, opacity: 0.58, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 });
+  const slab = profileSolid(pts, z0, z1, mat); slab.raycast = () => {};
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(slab.geometry, 10), new THREE.LineBasicMaterial({ color: 0x5f6468, transparent: true, opacity: 0.9 }));
+  edges.position.copy(slab.position); edges.raycast = () => {};
+  firmeRoot.add(slab, edges);
 })();
 
 /* =====================================================================
@@ -1057,7 +1142,7 @@ function cssLabel(html, cls, pos) { const el = document.createElement('div'); el
    ===================================================================== */
 const state = {
   assign: loadAssign(), sel: '1-A', part: null, level: 'all', tab: 'col', align: true, finding: null, hss: 'staad', barMode: loadBarMode(), secIso: null,
-  layers: { plates: true, solids: true, conn: true, mez: true, cub: true, arm: true, larg: true, fach: true, colstaad: true, losa: false, muros: false, labels: true, grid: true, marks: true },
+  layers: { plates: true, solids: true, conn: true, mez: true, cub: true, arm: true, larg: true, fach: true, colstaad: true, losa: false, muros: false, labels: true, grid: true, firme: true, marks: true },
 };
 let ANA = {};
 const labelObjs = new Map();
@@ -1078,16 +1163,17 @@ function rebuildPos(id, refresh = true) {
   const old = assemblies.get(id);
   if (old) { plateRoot.remove(old.group); removeConnLabels(old); }
   for (const gm of ghostRoot.children.filter(c => c.userData.pos === id)) { ghostRoot.remove(gm); gm.geometry.dispose(); }
+  for (const gm of desplanteRoot.children.filter(c => c.userData.pos === id)) { desplanteRoot.remove(gm); gm.traverse(o => o.geometry?.dispose()); }
   const mark = state.assign[id] || null;
   ANA[id] = analyze(p, mark);
   if (mark) {
     const a = buildAssembly(p, mark, ANA[id].k);
-    assemblies.set(id, a); plateRoot.add(a.group);
+    assemblies.set(id, a); plateRoot.add(a.group); desplanteRoot.add(buildDesplante(p));
     const mk = MARKS[mark];
     if (mk.L < 5000 && p.colAbove) ghostRoot.add(ghostColumn(p, 15.9 + mk.L + 6.4, STAAD_MM.cub, 'none'));
   } else {
     assemblies.delete(id);
-    ghostRoot.add(ghostColumn(p, 0, STAAD_MM.cub, 'none'));
+    ghostRoot.add(ghostColumn(p, p.dyBase || 0, STAAD_MM.cub, 'none'));
   }
   // rótulo
   let lab = labelObjs.get(id);
@@ -1167,14 +1253,14 @@ function revealStage() { if (window.innerWidth <= 860) { const r = stage.getBoun
 function focusPos(id, lvl) {
   revealStage();
   const p = POSBY[id]; const mk = state.assign[id] ? MARKS[state.assign[id]] : null;
-  const yMm = lvl === 'cub' ? AXIS_MM.cub : lvl === 'mez' ? AXIS_MM.mez : lvl === 'fac' || lvl === 'base' ? 250 : (mk && mk.L < 5000 ? AXIS_MM.mez : AXIS_MM.mez);
+  const yMm = lvl === 'cub' ? AXIS_MM.cub : lvl === 'mez' ? AXIS_MM.mez : lvl === 'base' ? 250 + (p.dyBase || 0) : lvl === 'fac' ? 250 : (mk && mk.L < 5000 ? AXIS_MM.mez : AXIS_MM.mez);
   const t = S(p.x, yMm / 10, p.z);
   const dir = camera.position.clone().sub(controls.target); dir.y = Math.max(dir.y, 0.2 * dir.length()); dir.normalize();
   if (Math.max(Math.abs(dir.x), Math.abs(dir.y), Math.abs(dir.z)) > 0.93) dir.set(0.62, 0.42, 0.66).normalize();
   if (!lvl) { flyTo(t.clone().add(dir.multiplyScalar(4.2)), t); return; }
   flyTo(t.clone().add(dir.multiplyScalar(1.45)), t);
 }
-const LEVEL_RANGE = { cub: [5.55, 7.0], mez: [2.85, 3.8], inf: [-0.05, 0.75] };
+const LEVEL_RANGE = { cub: [5.55, 7.0], mez: [2.85, 3.8], inf: [-0.65, 0.75] };
 function setLevel(l) {
   state.level = l;
   const R = LEVEL_RANGE[l];
@@ -1201,10 +1287,11 @@ const LAYERS = [
   ['muros', 'Muros Megawall', '#c7b79a'],
   ['labels', 'Rótulos de marca', '#19222a'],
   ['grid', 'Ejes y piso', '#8c99a3'],
+  ['firme', 'Firme de concreto 20 cm', '#b3aea4'],
 ];
 function applyLayerVisibility() {
   const L = state.layers;
-  plateRoot.visible = L.plates; ghostRoot.visible = L.plates;
+  plateRoot.visible = L.plates; ghostRoot.visible = L.plates; desplanteRoot.visible = L.plates; firmeRoot.visible = L.firme !== false;
   for (const ln of lineObjs) ln.visible = !!L[ln.userData.layer] && state.barMode === 'lin';
   if (shellObjs._STRUCTUCRETE) shellObjs._STRUCTUCRETE.visible = L.losa;
   if (shellObjs._MUROS_MW) shellObjs._MUROS_MW.visible = L.muros;
