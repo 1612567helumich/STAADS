@@ -3,13 +3,14 @@ START JOB INFORMATION
 ENGINEER DATE 01-DEC-26
 END JOB INFORMATION
 INPUT WIDTH 79
-* PISO ELEVADO AUTONIVELANTE SAYER VILLAHERMOSA - APOYOS DEL PISO R1.1
+* PISO ELEVADO AUTONIVELANTE SAYER VILLAHERMOSA - APOYOS DEL PISO R1.2
 * Plano 001_SAYER_DESNIVEL_R1.0. Pedestales a 1219.2 mm en X y Z, N.P.T. +33 cm.
 * Altura de apoyo (firme a la cuerda) = cotas del plano, del eje 1 al eje 4:
 * 631.6 589.1 546.5 503.9 461.3 418.8 377.2 334.6 292 mm.
 * Nudos 1-66 base (firme), 101-166 tope del tubo, 201-266 bajo la placa de
 * cabeza; 1001+ reticula de cuerdas (eje de cuerda), 2001+ borde del piso.
-* Barras 1-66 tubo D48x1.5 (espesor supuesto), 101-166 esparrago 5/8,
+* Barras 1-66 tubo D48.3 (S0150239: 3.2 mm el de 200, 2.3 mm los demas),
+* 101-166 esparrago 5/8 (tuerca 5/8 soldada en el tubo), placa base 225 mm,
 * 201-266 placa de cabeza, 1001+/2001+ cuerdas 41x41 cal 16, 3001+ perimetro.
 * Cargas supuestas: CM piso 35 kg/m2 + peso propio; CV 350, CVR 315 kg/m2;
 * sismo 0.37 (CM+CVR) como el edificio. Diafragma rigido (triplay) en las cuerdas.
@@ -730,7 +731,10 @@ ALPHA 1.2e-05
 DAMP 0.03
 END DEFINE MATERIAL
 MEMBER PROPERTY AMERICAN
-1 TO 66 TABLE ST PIPE OD 4.8 ID 4.5
+6 TO 7 15 TO 16 24 TO 25 33 TO 34 40 TO 41 49 TO 50 58 TO 59 65 TO 66 TABLE -
+ST PIPE OD 4.83 ID 4.19
+1 TO 5 8 TO 14 17 TO 23 26 TO 32 35 TO 39 42 TO 48 51 TO 57 60 TO 64 TABLE -
+ST PIPE OD 4.83 ID 4.37
 101 TO 166 PRIS YD 1.3626
 201 TO 266 PRIS YD 5 ZD 5
 1001 TO 1080 2001 TO 2081 3001 TO 3038 PRIS AX 2.2402 IX 0.01725 IY 6.5495 -
