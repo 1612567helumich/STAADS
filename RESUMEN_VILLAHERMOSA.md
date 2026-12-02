@@ -57,7 +57,7 @@
     | A y H | ninguno |
 
   - **Por qué:** en Z cada eje se mueve solo; todo el eje se mueve igual y entre más alto, más se distorsiona. En X cada fila se mueve sola; sus apoyos se mueven casi igual, así que entre más chaparro, más se distorsiona. Las dos curvas se cruzan en ~43 a 44 cm.
-- **Excel de desplazamientos:** `piso_elevado/001_PISO_ELEVADO_VILLAHERMOSA_SAYER_DESPLAZAMIENTOS_R1.1.xlsx`, con las pestañas X, Z, DESP X, DESP Z y Hoja1. La buena es la versión del usuario con el factor 4 en D2 y las columnas × 4; esa no está en el repo.
+- **Excel de desplazamientos:** `piso_elevado/001_PISO_ELEVADO_VILLAHERMOSA_SAYER_DESPLAZAMIENTOS_R1.2.xlsx`, con las pestañas X, Z, DESP X, DESP Z y Hoja1. Trae el factor en D2 de cada pestaña, las columnas × factor, y los % mayores a 100% se pintan de rojo solos (formato condicional).
 - **Plano:** `planos/001_VILLAHERMOSA_PLANTA_R1.3.dxf`, con el desglose de cargas de las 4 orillas.
 
 ## 4. Pendientes
