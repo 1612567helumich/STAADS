@@ -9,10 +9,12 @@ base de un apoyo) al nudo del cruce.
 Orientación: en la tabla 1 el eje local z del P1000 es su eje de simetría (IZ 8.06 > IY 6.37), o sea
 hacia donde abre el canal. Con BETA 0 el eje local z de una diagonal queda horizontal y perpendicular a su plano:
 los cuernitos apuntan hacia Z en los contravientos en sentido X y hacia X en los de sentido Z (el modelo
-trae BETA 90 ALL por los largueros, así que a los contravientos se les regresa a BETA 0).
+traía BETA 90 ALL por los largueros; ahora el BETA 90 va solo a largueros, apoyos, colitas y tiras, y los
+contravientos se quedan en BETA 0).
 
-R1.3: las colitas a la tira de orilla que siguen a los largueros C-14 del bloque ejes 1-6 x filas E-H
-(2010 a 2015 en la fila H y 2023 a 2026 en el eje 1) también pasan a C-14.
+R1.0 (antes R1.3, como lo corrió el usuario): el bloque C-14 de ejes 1-6 x filas E-H sigue en C-14 hacia
+la orilla: colitas 2010 a 2015 (fila H) y 2023 a 2026 (eje 1), y los tramos de tira 3011 a 3016 y
+3026 a 3029.
 usage: contraventeo_piso_elevado.py BASE.STD SALIDA.STD   (BASE: el R1.4 sin contravientos, commit b5a6f44)
 """
 import re
@@ -113,18 +115,20 @@ insertar(antes_de='START GROUP DEFINITION', nuevas=renglones(nuevas_barras))
 insertar(despues_de='_APOYOS_ 1001 TO 1072', nuevas=[f'_CONTRAVIENTOS_ {rango}'])
 insertar(despues_de='1001 TO 1072 TABLE ST PIPE OD 4.8 ID 4.344', nuevas=[f'{rango} {PERFIL}'])
 insertar(despues_de='2001 TO 2034 START MY MZ', nuevas=[f'{rango} START MY MZ'])
-insertar(despues_de='BETA 90 ALL', nuevas=[f'BETA 0 MEMB {rango}'])
 
 
-def cambiar(viejo, nuevo):
+def cambiar(viejo, *nuevas):
     assert lineas.count(viejo) == 1, viejo
-    lineas[lineas.index(viejo)] = nuevo
+    i = lineas.index(viejo)
+    lineas[i:i + 1] = list(nuevas)
 
 
-# R1.3: colitas del bloque C-14 hacia la orilla también C-14
-cambiar('98 TO 100 104 TO 106 UPTABLE 1 C-14', '98 TO 100 104 TO 106 2010 TO 2015 2023 TO 2026 UPTABLE 1 C-14')
+cambiar('BETA 90 ALL', 'BETA 90 MEMB 1 TO 127 1001 TO 1072 2001 TO 2034 3001 TO 3038')
+# bloque C-14 hacia la orilla: colitas y tramos de tira
+cambiar('98 TO 100 104 TO 106 UPTABLE 1 C-14',
+        '98 TO 100 104 TO 106 2010 TO 2015 2023 TO 2026 3011 TO 3016 3026 TO 3028 -', '3029 UPTABLE 1 C-14')
 cambiar('2001 TO 2034 3001 TO 3038 UPTABLE 1 C-16',
-        '2001 TO 2009 2016 TO 2022 2027 TO 2034 3001 TO 3038 UPTABLE 1 C-16')
+        '2001 TO 2009 2016 TO 2022 2027 TO 2034 3001 TO 3010 3017 TO 3025 -', '3030 TO 3038 UPTABLE 1 C-16')
 
 assert all(len(l) <= 79 for l in lineas)
 open(OUT, 'w', newline='').write(EOL.join(lineas))
