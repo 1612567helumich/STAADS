@@ -20,6 +20,8 @@ BAHIAS = [
     # sentido X (plano de la fila): ejes 6-7 en todas las filas; 1-2 y 8-9 en las esquinas
     'A1-A2', 'A6-A7', 'A8-A9', 'B6-B7', 'C6-C7', 'D6-D7', 'E6-E7', 'F6-F7', 'G6-G7',
     'H1-H2', 'H6-H7', 'H8-H9',
+    # R1.1, sentido Z: ejes 2 a 5 en las orillas (A-B y G-H), como el eje 9
+    'A2-B2', 'G2-H2', 'A3-B3', 'G3-H3', 'A4-B4', 'G4-H4', 'A5-B5', 'G5-H5',
 ]
 
 texto = open(BASE, newline='').read()
