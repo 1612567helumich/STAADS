@@ -2,21 +2,25 @@
 
 Toma el modelo del piso (R1.4) y le agrega contravientos en X entre pares de apoyos vecinos: dos
 diagonales de tope a base, con un nudo donde se cruzan, articuladas (MY MZ) en sus extremos y continuas
-en el cruce. Perfil: PMIL cal 14 (UPTABLE 6 PMIL-14 del mismo modelo). Cada contraviento = 1 nudo (4001+)
-y 4 barras (4001+), todas del extremo (tope o base de un apoyo) al nudo del cruce.
+en el cruce. Perfil: PMIL cal 14 = C-14 de la tabla 1 del modelo (P1000 SENCILLO CAL 14, la misma de
+los largueros; R1.3). Cada contraviento = 1 nudo (4001+) y 4 barras (4001+), todas del extremo (tope o
+base de un apoyo) al nudo del cruce.
 
-Orientación: en la tabla 6 el eje local z del PMIL es su eje de simetría (IZ > IY), o sea hacia donde
-abre el canal. Con BETA 0 el eje local z de una diagonal queda horizontal y perpendicular a su plano:
+Orientación: en la tabla 1 el eje local z del P1000 es su eje de simetría (IZ 8.06 > IY 6.37), o sea
+hacia donde abre el canal. Con BETA 0 el eje local z de una diagonal queda horizontal y perpendicular a su plano:
 los cuernitos apuntan hacia Z en los contravientos en sentido X y hacia X en los de sentido Z (el modelo
 trae BETA 90 ALL por los largueros, así que a los contravientos se les regresa a BETA 0).
-usage: contraventeo_piso_elevado.py BASE.STD SALIDA.STD
+
+R1.3: las colitas a la tira de orilla que siguen a los largueros C-14 del bloque ejes 1-6 x filas E-H
+(2010 a 2015 en la fila H y 2023 a 2026 en el eje 1) también pasan a C-14.
+usage: contraventeo_piso_elevado.py BASE.STD SALIDA.STD   (BASE: el R1.4 sin contravientos, commit b5a6f44)
 """
 import re
 import sys
 
 BASE, OUT = sys.argv[1], sys.argv[2]
 
-PERFIL = 'UPTABLE 6 PMIL-14'               # PMIL cal 14 (tabla 6 del modelo)
+PERFIL = 'UPTABLE 1 C-14'                  # P1000 sencillo cal 14 (tabla 1 del modelo)
 FILAS = 'ABCDEFGH'                          # en Z; los ejes 1-9 van en X
 
 BAHIAS = [
@@ -110,6 +114,17 @@ insertar(despues_de='_APOYOS_ 1001 TO 1072', nuevas=[f'_CONTRAVIENTOS_ {rango}']
 insertar(despues_de='1001 TO 1072 TABLE ST PIPE OD 4.8 ID 4.344', nuevas=[f'{rango} {PERFIL}'])
 insertar(despues_de='2001 TO 2034 START MY MZ', nuevas=[f'{rango} START MY MZ'])
 insertar(despues_de='BETA 90 ALL', nuevas=[f'BETA 0 MEMB {rango}'])
+
+
+def cambiar(viejo, nuevo):
+    assert lineas.count(viejo) == 1, viejo
+    lineas[lineas.index(viejo)] = nuevo
+
+
+# R1.3: colitas del bloque C-14 hacia la orilla también C-14
+cambiar('98 TO 100 104 TO 106 UPTABLE 1 C-14', '98 TO 100 104 TO 106 2010 TO 2015 2023 TO 2026 UPTABLE 1 C-14')
+cambiar('2001 TO 2034 3001 TO 3038 UPTABLE 1 C-16',
+        '2001 TO 2009 2016 TO 2022 2027 TO 2034 3001 TO 3038 UPTABLE 1 C-16')
 
 assert all(len(l) <= 79 for l in lineas)
 open(OUT, 'w', newline='').write(EOL.join(lineas))
