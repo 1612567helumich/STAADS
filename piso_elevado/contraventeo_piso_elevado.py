@@ -2,8 +2,13 @@
 
 Toma el modelo del piso (R1.4) y le agrega contravientos en X entre pares de apoyos vecinos: dos
 diagonales de tope a base, con un nudo donde se cruzan, articuladas (MY MZ) en sus extremos y continuas
-en el cruce. Perfil: el mismo tubo de los apoyos. Cada contraviento = 1 nudo (4001+) y 4 barras (4001+),
-todas del extremo (tope o base de un apoyo) al nudo del cruce.
+en el cruce. Perfil: PMIL cal 14 (UPTABLE 6 PMIL-14 del mismo modelo). Cada contraviento = 1 nudo (4001+)
+y 4 barras (4001+), todas del extremo (tope o base de un apoyo) al nudo del cruce.
+
+Orientación: en la tabla 6 el eje local z del PMIL es su eje de simetría (IZ > IY), o sea hacia donde
+abre el canal. Con BETA 0 el eje local z de una diagonal queda horizontal y perpendicular a su plano:
+los cuernitos apuntan hacia Z en los contravientos en sentido X y hacia X en los de sentido Z (el modelo
+trae BETA 90 ALL por los largueros, así que a los contravientos se les regresa a BETA 0).
 usage: contraventeo_piso_elevado.py BASE.STD SALIDA.STD
 """
 import re
@@ -11,7 +16,7 @@ import sys
 
 BASE, OUT = sys.argv[1], sys.argv[2]
 
-PERFIL = 'TABLE ST PIPE OD 4.8 ID 4.344'    # el mismo tubo que los apoyos 1001-1072
+PERFIL = 'UPTABLE 6 PMIL-14'               # PMIL cal 14 (tabla 6 del modelo)
 FILAS = 'ABCDEFGH'                          # en Z; los ejes 1-9 van en X
 
 BAHIAS = [
@@ -104,6 +109,7 @@ insertar(antes_de='START GROUP DEFINITION', nuevas=renglones(nuevas_barras))
 insertar(despues_de='_APOYOS_ 1001 TO 1072', nuevas=[f'_CONTRAVIENTOS_ {rango}'])
 insertar(despues_de='1001 TO 1072 TABLE ST PIPE OD 4.8 ID 4.344', nuevas=[f'{rango} {PERFIL}'])
 insertar(despues_de='2001 TO 2034 START MY MZ', nuevas=[f'{rango} START MY MZ'])
+insertar(despues_de='BETA 90 ALL', nuevas=[f'BETA 0 MEMB {rango}'])
 
 assert all(len(l) <= 79 for l in lineas)
 open(OUT, 'w', newline='').write(EOL.join(lineas))
