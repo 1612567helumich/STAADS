@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Conexiones Villahermosa Apoyos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* VOICE: técnico y sobrio, el mismo del visor de conexiones del proyecto.
+   IDEA: la maqueta de taller del piso elevado sin el edificio: solo apoyos y contravientos.
+   PICTURE: el modelo 3D llena el escenario; a un lado, el croquis en planta como el de la obra.
+   COLOUR and TYPE: colores por altura del croquis (rojo alto, verde bajo), contravientos azul acero;
+   Barlow Condensed para títulos, IBM Plex para texto y números. LAYOUT: escenario + panel de 360 px; en teléfono se apilan. */
+:root{
+  --bg:#e5e9ec; --surface:#f3f5f6; --surface-2:#ffffff; --ink:#19222a; --muted:#53626d;
+  --line:#c6cfd5; --line-strong:#97a5ae; --accent:#c4561a; --accent-soft:#f5e1d3; --accent-ink:#ffffff;
+  --ok:#2a7f51; --ok-soft:#dbeee2; --warn:#9b6b06; --warn-soft:#f5ead0; --crit:#b8342a; --crit-soft:#f6dbd7;
+  --brace:#2f6fb0; --sel:#c2187a; --scene:#e1e6e9;
+  --f-display:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --r:6px; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1417; --surface:#151c21; --surface-2:#1b242a; --ink:#e1e7eb; --muted:#93a1ab; --line:#29343c; --line-strong:#44525c;
+    --accent:#ec8a46; --accent-soft:#3a2618; --accent-ink:#1b0f06; --ok:#5ab985; --ok-soft:#163223; --warn:#e0ab45; --warn-soft:#352a10;
+    --crit:#ef6f61; --crit-soft:#3c1b17; --brace:#5b9be0; --sel:#ff5cb8; --scene:#11181d; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1417; --surface:#151c21; --surface-2:#1b242a; --ink:#e1e7eb; --muted:#93a1ab; --line:#29343c; --line-strong:#44525c;
+  --accent:#ec8a46; --accent-soft:#3a2618; --accent-ink:#1b0f06; --ok:#5ab985; --ok-soft:#163223; --warn:#e0ab45; --warn-soft:#352a10;
+  --crit:#ef6f61; --crit-soft:#3c1b17; --brace:#5b9be0; --sel:#ff5cb8; --scene:#11181d; color-scheme:dark;
+}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html,body{height:100%;overscroll-behavior:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 14px/1.45 var(--f-body);-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button,label,summary,[data-i],[data-a]{touch-action:manipulation}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;
+  padding:max(10px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.brand{flex:1 1 320px;min-width:0}
+.brand h1{margin:0;font:700 1.55rem/1 var(--f-display);letter-spacing:.01em;text-transform:uppercase;text-wrap:balance}
+.brand p{margin:3px 0 0;color:var(--muted);font:400 .78rem/1.3 var(--f-mono)}
+.seg-label{font:600 .72rem/1 var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-right:6px}
+.ctl{display:flex;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:var(--r);overflow:hidden;background:var(--surface-2)}
+.seg button{border:0;background:transparent;padding:8px 12px;min-height:36px;font:600 .84rem/1 var(--f-display);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;color:var(--muted)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface-2)}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:12px;min-height:0}
+.stage{position:relative;min-height:0;border:1px solid var(--line-strong);border-radius:var(--r);overflow:hidden;background:var(--scene);touch-action:none}
+.stage canvas{display:block;width:100%;height:100%}
+.labels{position:absolute;inset:0;pointer-events:none;z-index:1}
+.ax{display:flex;flex-direction:column;align-items:center;gap:2px}
+.bubble{width:var(--bs,26px);height:var(--bs,26px);border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--ink);background:var(--surface-2);font:700 calc(var(--bs,26px) * .56)/1 var(--f-display)}
+.labels.sin-alturas .ax small{display:none}
+.labels.elev .ax{padding-bottom:calc(var(--bs,26px) + 30px)}
+.labels.elev.sin-alturas .ax{padding-bottom:calc(var(--bs,26px) + 12px)}
+.ax small{font:500 .66rem/1 var(--f-mono);color:var(--ink);background:color-mix(in srgb,var(--surface-2) 85%,transparent);padding:1px 3px;border-radius:3px}
+.tooltip{position:absolute;z-index:5;pointer-events:none;width:max-content;max-width:280px;padding:8px 10px;border-radius:5px;background:var(--surface-2);border:1px solid var(--line-strong);box-shadow:0 4px 14px rgb(0 0 0 / .18);font-size:.8rem;line-height:1.35}
+.tooltip b{font:600 1rem/1.1 var(--f-display);letter-spacing:.02em}
+.tooltip .sub{color:var(--muted);font-size:.74rem;margin:1px 0 5px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;margin:0}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font:400 .76rem/1.35 var(--f-mono);font-variant-numeric:tabular-nums}
+.legend{position:absolute;left:10px;bottom:10px;z-index:4;width:min(320px,calc(100% - 20px));background:color-mix(in srgb,var(--surface-2) 92%,transparent);border:1px solid var(--line);border-radius:5px;padding:6px 8px;font-size:.72rem;line-height:1.2}
+.legend summary{cursor:pointer;font:600 .76rem/1 var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);list-style:none;padding:2px 0}
+.legend summary::-webkit-details-marker{display:none}
+.legend ul{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:5px 12px}
+.legend li{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.legend li.h{grid-column:1 / -1;margin-top:3px;font:600 .66rem/1 var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.legend li.w{grid-column:1 / -1}
+.sw{display:inline-block;width:11px;height:11px;border-radius:2px;flex:none;border:1px solid rgb(0 0 0 / .3)}
+.sw.ln{height:4px;border:0;border-radius:2px;width:16px}
+.sw.dot{border-radius:50%}
+.sw.nudo{background:#0d2a4d}
+:root[data-theme="dark"] .sw.nudo{background:#e8f0ff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .sw.nudo{background:#e8f0ff}}
+.hs{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:2px;font:500 .64rem/1 var(--f-mono);text-align:center}
+.hs span{display:flex;flex-direction:column;align-items:center;gap:2px}
+.hs i{display:grid;place-items:center;width:100%;min-width:24px;height:15px;border-radius:2px;font:700 .72rem/1 var(--f-display);font-style:normal;color:#19222a;border:1px solid rgb(0 0 0 / .25)}
+.hint{position:absolute;right:10px;bottom:10px;z-index:4;max-width:calc(100% - 360px);text-align:right;font:400 .72rem/1.3 var(--f-mono);color:var(--muted);background:color-mix(in srgb,var(--surface-2) 85%,transparent);padding:4px 7px;border-radius:4px}
+.loading{position:absolute;inset:0;display:grid;place-items:center;font:600 1rem/1 var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.panel{min-height:0;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--r);overflow:hidden}
+.tabs{display:flex;border-bottom:1px solid var(--line-strong);background:var(--surface-2)}
+.tabs button{flex:1;border:0;background:transparent;padding:11px 4px 9px;min-height:44px;cursor:pointer;font:600 .88rem/1 var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:3px solid transparent}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tabpanel{flex:1;min-height:0;overflow:auto;padding:12px 12px 18px;display:flex;flex-direction:column;gap:12px}
+h2{margin:0;font:700 1.12rem/1.1 var(--f-display);letter-spacing:.02em}
+h3{margin:2px 0 0;font:600 .78rem/1.2 var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+p{margin:0}
+.small{font-size:.8rem}
+.muted{color:var(--muted)}
+.card{background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:11px 12px;display:flex;flex-direction:column;gap:8px}
+.res{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;font-size:.82rem}
+.res .v{font:500 .8rem/1.2 var(--f-mono);text-align:right;white-space:nowrap}
+.res .v.ok{color:var(--ok)} .res .v.crit{color:var(--crit)}
+.bar{grid-column:1 / -1;position:relative;height:5px;background:var(--line);border-radius:3px;overflow:hidden;margin:1px 0 5px}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--ok)}
+.bar.hi i{background:var(--warn)} .bar.over i{background:var(--crit)}
+.plan{background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:4px}
+.plan svg{display:block;width:100%;height:auto}
+.plan .gl{stroke:var(--line-strong);stroke-width:2;stroke-dasharray:14 8}
+.plan text{fill:var(--ink);font-family:var(--f-display);paint-order:stroke;stroke:var(--surface-2);stroke-width:8px;stroke-linejoin:round}
+.plan .bub circle{fill:var(--surface-2);stroke:var(--ink);stroke-width:3}
+.plan .bub text{font-weight:700;font-size:34px;text-anchor:middle;dominant-baseline:central;stroke-width:0}
+.plan .hgt{font-family:var(--f-mono);font-size:24px;text-anchor:middle;fill:var(--muted)}
+.plan .sq{stroke:rgb(0 0 0 / .55);stroke-width:2;cursor:pointer}
+.plan .sq.on{stroke:var(--sel);stroke-width:7}
+.plan .br{cursor:pointer}
+.plan .br line{stroke:var(--brace);stroke-width:6;stroke-linecap:round}
+.plan .br .hit{stroke:transparent;stroke-width:34}
+.plan .br.on line:not(.hit){stroke:var(--sel);stroke-width:9}
+.blist{display:flex;flex-direction:column;gap:4px}
+.bi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 8px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--surface-2);border-radius:5px;padding:7px 9px;min-height:44px;cursor:pointer}
+.bi:hover{border-color:var(--ink)}
+.bi.on{border-color:var(--sel);box-shadow:0 0 0 1px var(--sel)}
+.bi b{font:600 .95rem/1.1 var(--f-display);letter-spacing:.02em}
+.bi span{font:400 .7rem/1.2 var(--f-mono);color:var(--muted);text-align:right}
+.layers{display:flex;flex-direction:column}
+.layers label{display:flex;align-items:center;gap:10px;padding:9px 4px;min-height:44px;border-bottom:1px solid var(--line);font-size:.88rem;cursor:pointer}
+.layers input{accent-color:var(--accent);width:18px;height:18px}
+.layers small{margin-left:auto;font:400 .72rem/1 var(--f-mono);color:var(--muted)}
+.note{font-size:.78rem;color:var(--muted);border-top:1px dashed var(--line-strong);padding-top:8px}
+@media (max-width: 860px){
+  html,body{height:auto}
+  .app{height:auto}
+  .work{grid-template-columns:minmax(0,1fr)}
+  .stage{height:62vh;min-height:360px}
+  .tabpanel{overflow:visible}
+}
+@media (max-width: 600px){ .hint{display:none} .stage{height:max(280px,min(62vh,84vw));min-height:0} .brand h1{font-size:1.3rem} }
+@media (prefers-reduced-motion: reduce){ *{transition:none!important;animation:none!important} }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <h1>Conexiones Villahermosa Apoyos</h1>
+      <p id="sub">Piso elevado SAYER · solo apoyos y contravientos</p>
+    </div>
+    <div class="ctl"><span class="seg-label">Vista</span>
+      <div class="seg" id="views">
+        <button type="button" data-view="iso" aria-pressed="true">Iso</button>
+        <button type="button" data-view="plan" aria-pressed="false">Planta</button>
+        <button type="button" data-view="front" aria-pressed="false">Elev. X</button>
+        <button type="button" data-view="side" aria-pressed="false">Elev. Z</button>
+      </div>
+    </div>
+  </header>
+  <main class="work">
+    <section class="stage" id="stage" aria-label="Modelo 3D de los apoyos del piso elevado">
+      <div class="loading" id="loading">Cargando modelo…</div>
+      <div class="tooltip" id="tip" hidden></div>
+      <details class="legend" id="legend" open>
+        <summary>Simbología</summary>
+        <ul id="legendList"></ul>
+      </details>
+      <div class="hint">Arrastra para girar · pellizca para acercar · toca una pieza</div>
+    </section>
+    <aside class="panel">
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" id="tab-contra" aria-selected="true" aria-controls="panel-contra" data-tab="contra">Contravientos</button>
+        <button type="button" role="tab" id="tab-capas" aria-selected="false" aria-controls="panel-capas" data-tab="capas">Capas</button>
+      </div>
+      <div class="tabpanel" id="panel-contra" role="tabpanel" aria-labelledby="tab-contra"></div>
+      <div class="tabpanel" id="panel-capas" role="tabpanel" aria-labelledby="tab-capas" hidden>
+        <div class="layers" id="layers"></div>
+      </div>
+    </aside>
+  </main>
+</div>
+<script type="application/json" id="datos">/*DATOS*/</script>
+<script type="module">/*APP*/</script>
+</body>
+</html>
