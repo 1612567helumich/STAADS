@@ -1,23 +1,21 @@
 """Mete las reacciones de los apoyos de orilla del piso elevado (2001-2038, FIXED BUT FX FZ MX MY MZ) como
-cargas en el STAAD del edificio EMPO, en las mismas cargas básicas (1 CM, 2 CV, 3 CVR, 4 SX, 5 SZ).
+carga uniforme en la viga perimetral de abajo del edificio EMPO (_VIGA_APOY_INF, MCE8-14 en Y = 20), en las
+mismas cargas básicas (1 CM, 2 CV, 3 CVR, 4 SX, 5 SZ).
 
-- Reacciones: FY de la tabla SUPPORT REACTIONS del ANL del piso; la carga al edificio es la reacción con
-  signo contrario (hacia abajo si el apoyo empuja hacia arriba).
-- Ubicación: el piso tiene su propio origen. Su orilla (1099.36 x 900.64 cm) se centra en los ejes 1-4 y A-C
-  del edificio (1100 x 900 cm); queda a menos de 0.4 cm de los ejes.
-- Cada apoyo se pasa a la viga perimetral de abajo del edificio (_VIGA_APOY_INF, MCE8-14 en Y = 20, a 13 cm
-  por fuera de los ejes) como carga concentrada (CON GY) a la misma altura del eje; las 4 esquinas van como
-  carga de nudo en la esquina de esa viga.
+- Reacciones: FY de la tabla SUPPORT REACTIONS del ANL del piso, con signo contrario.
+- Se suman por lado de la orilla (A, C, eje 1 y eje 4) y cada suma se reparte uniforme (UNI GY) en todo ese
+  lado de la viga perimetral: kg/cm = suma del lado / largo del lado de la viga.
+- Las 4 esquinas (2001, 2011, 2028 y 2038), que en el ANL jalan hacia arriba, no se restan.
 
 usage: reacciones_piso_a_empo.py PISO.ANL EMPO_R1.1.STD EMPO_R1.2.STD
 """
+import math
 import re
 import sys
 
 ANL, STD_IN, STD_OUT = sys.argv[1:4]
 APOYOS = range(2001, 2039)
 CASOS = (1, 2, 3, 4, 5)
-TOL = 0.005                                   # kg: menos que esto no se escribe
 
 
 def expand(tokens):
@@ -28,6 +26,18 @@ def expand(tokens):
         else:
             out.append(int(tokens[i])); i += 1
     return out
+
+
+def rango(ns):
+    """Lista de STAAD con TO para los consecutivos."""
+    ns, out, i = sorted(ns), [], 0
+    while i < len(ns):
+        j = i
+        while j + 1 < len(ns) and ns[j + 1] == ns[j] + 1:
+            j += 1
+        out.append(f'{ns[i]} TO {ns[j]}' if j - i >= 2 else ' '.join(str(n) for n in ns[i:j + 1]))
+        i = j + 1
+    return ' '.join(out)
 
 
 # ---------------- piso: coordenadas (eco del ANL) y reacciones ----------------
@@ -65,8 +75,7 @@ for l in anl:
 assert len(R) == len(APOYOS) * len(CASOS), len(R)
 
 # ---------------- edificio ----------------
-txt = open(STD_IN, encoding='latin-1').read()
-L = txt.replace('\r', '').split('\n')
+L = open(STD_IN, encoding='latin-1').read().replace('\r', '').split('\n')
 
 
 def bloque(titulo):
@@ -87,81 +96,44 @@ for part in bloque('MEMBER INCIDENCES').split(';'):
     if len(p) >= 3:
         M[int(p[0])] = (int(p[1]), int(p[2]))
 
-g = ''
-i = next(k for k, l in enumerate(L) if l.startswith('_VIGA_APOY_INF'))
+g, i = '', next(k for k, l in enumerate(L) if l.startswith('_VIGA_APOY_INF'))
 while True:
     g += L[i].rstrip().rstrip('-') + ' '
     if not L[i].rstrip().endswith('-'):
         break
     i += 1
 VIGA = expand(g.split()[1:])
-apoyos_edif = [int(n) for n in re.findall(r'\d+', L[L.index('SUPPORTS') + 1].split('FIXED')[0])]
 
-# ejes del edificio (columnas) y orilla del piso
-ex = sorted({J[n][0] for n in apoyos_edif}); ez = sorted({J[n][2] for n in apoyos_edif})
-px = [P[n][0] for n in APOYOS]; pz = [P[n][2] for n in APOYOS]
-DX = (ex[0] + ex[-1]) / 2 - (min(px) + max(px)) / 2
-DZ = (ez[0] + ez[-1]) / 2 - (min(pz) + max(pz)) / 2
-# líneas de la viga perimetral
+# lados: orilla del piso (su propio origen, mismo sentido de X y Z) -> línea de la viga perimetral
 vn = {n for m in VIGA for n in M[m]}
 vx = sorted({J[n][0] for n in vn}); vz = sorted({J[n][2] for n in vn})
-X0, X1, Z0, Z1 = vx[0], vx[-1], vz[0], vz[-1]
-esquina = {(a, b): next(n for n in vn if abs(J[n][0] - a) < 0.01 and abs(J[n][2] - b) < 0.01)
-           for a in (X0, X1) for b in (Z0, Z1)}
+LINEA = {'A': (2, vz[0]), 'C': (2, vz[-1]), 'EJE 1': (0, vx[0]), 'EJE 4': (0, vx[-1])}
+BARRAS = {k: [m for m in VIGA if all(abs(J[n][c] - v) < 0.01 for n in M[m])] for k, (c, v) in LINEA.items()}
+LARGO = {k: sum(math.dist(J[M[m][0]], J[M[m][1]]) for m in BARRAS[k]) for k in LINEA}
+assert sorted(sum(BARRAS.values(), [])) == sorted(VIGA)
+
+px = [P[n][0] for n in APOYOS]; pz = [P[n][2] for n in APOYOS]
 
 
-def en_viga(eje, fijo, s):
-    """Barra de la viga perimetral sobre la línea eje=fijo ('x' o 'z') que contiene la coordenada s."""
-    k_f, k_s = (0, 2) if eje == 'x' else (2, 0)
-    for m in VIGA:
-        a, b = M[m]
-        if abs(J[a][k_f] - fijo) < 0.01 and abs(J[b][k_f] - fijo) < 0.01:
-            lo, hi = sorted((J[a][k_s], J[b][k_s]))
-            if lo - 1e-6 <= s <= hi + 1e-6:
-                return m, round(abs(s - J[a][k_s]), 2)
-    raise ValueError((eje, fijo, s))
+def lado(n):
+    x0, x1 = abs(P[n][0] - min(px)) < 0.01, abs(P[n][0] - max(px)) < 0.01
+    z0, z1 = abs(P[n][2] - min(pz)) < 0.01, abs(P[n][2] - max(pz)) < 0.01
+    if (x0 or x1) and (z0 or z1):
+        return None                                  # esquina
+    return 'A' if z0 else 'C' if z1 else 'EJE 1' if x0 else 'EJE 4'
 
 
-lugar = {}
-for n in APOYOS:
-    x, z = P[n][0] + DX, P[n][2] + DZ
-    lado_x = 0 if abs(P[n][0] - min(px)) < 0.01 else (1 if abs(P[n][0] - max(px)) < 0.01 else None)
-    lado_z = 0 if abs(P[n][2] - min(pz)) < 0.01 else (1 if abs(P[n][2] - max(pz)) < 0.01 else None)
-    if lado_x is not None and lado_z is not None:
-        lugar[n] = ('nudo', esquina[((X0, X1)[lado_x], (Z0, Z1)[lado_z])])
-    elif lado_z is not None:
-        lugar[n] = ('barra',) + en_viga('z', (Z0, Z1)[lado_z], x)
-    elif lado_x is not None:
-        lugar[n] = ('barra',) + en_viga('x', (X0, X1)[lado_x], z)
-    else:
-        raise ValueError(n)
-
-
-def f(v):
-    s = f'{v:.2f}'
-    return '0.00' if s == '-0.00' else s
-
+SUMA = {(k, lc): sum(-R[(n, lc)] for n in APOYOS if lado(n) == k) for k in LINEA for lc in CASOS}
 
 nuevas = {}
 for lc in CASOS:
-    barras, nudos = [], []
-    for n in APOYOS:
-        q = -R[(n, lc)]
-        if abs(q) < TOL:
-            continue
-        if lugar[n][0] == 'barra':
-            barras.append(f'{lugar[n][1]} CON GY {f(q)} {lugar[n][2]:.2f}')
-        else:
-            nudos.append(f'{lugar[n][1]} FY {f(q)}')
-    if barras or nudos:
-        bl = ['*REACCIONES DEL PISO ELEVADO (APOYOS 2001 A 2038)']
-        if barras:
-            bl += ['MEMBER LOAD'] + barras
-        if nudos:
-            bl += ['JOINT LOAD'] + nudos
-        nuevas[lc] = bl
+    lineas = [f'{rango(BARRAS[k])} UNI GY {SUMA[(k, lc)] / LARGO[k]:.4f}' for k in LINEA
+              if abs(SUMA[(k, lc)] / LARGO[k]) >= 0.00005]
+    if lineas:
+        nuevas[lc] = ['*REACCIONES DEL PISO ELEVADO (APOYOS 2001 A 2038)', 'MEMBER LOAD'] + lineas
+        assert all(len(x) <= 79 for x in lineas)
 
-# se insertan al final de cada carga básica (antes del '*' que precede a la siguiente)
+# al final de cada carga básica (antes del '*' que precede a la siguiente)
 for lc in sorted(nuevas, reverse=True):
     i = next(k for k, l in enumerate(L) if re.match(rf'^LOAD {lc} LOADTYPE', l))
     k = next(k for k in range(i + 1, len(L)) if re.match(r'^LOAD ', L[k]))
@@ -171,7 +143,8 @@ for lc in sorted(nuevas, reverse=True):
 
 open(STD_OUT, 'w', encoding='latin-1', newline='').write('\r\n'.join(L))
 
-print(f'desplazamiento piso -> edificio: DX = {DX:.3f}  DZ = {DZ:.3f}')
+print('lado     largo   ' + '  '.join(f'carga {lc} (kg -> kg/cm)' for lc in CASOS[:3]))
+for k in LINEA:
+    print(f'{k:6} {LARGO[k]:7.1f}  ' + '  '.join(f'{SUMA[(k, lc)]:8.2f} -> {SUMA[(k, lc)] / LARGO[k]:8.4f}' for lc in CASOS[:3]))
 for lc in CASOS:
-    tot = sum(-R[(n, lc)] for n in APOYOS)
-    print(f'carga {lc}: {len(nuevas.get(lc, [])) and len(nuevas[lc]) - 2} líneas, suma FY = {tot:.2f} kg')
+    print(f'carga {lc}: total {sum(SUMA[(k, lc)] for k in LINEA):9.2f} kg')
