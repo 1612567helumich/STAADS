@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Visor nave industrial Liebherr</title>
+<meta name="claude:search" content="Visor 3D interactivo de una nave industrial de acero de 74.7 × 30.8 m, generado a partir de sus planos DXF de planta, estructura, cubierta y cortes. Se gira y recorre el modelo con columnas, armaduras, grúas viajeras, plumas, mezzanine de oficinas, cortinas, paneles solares y domos, con inventario, mini planta, capas y láminas de planos. Parecido a un visor BIM o a un modelo de revisión de obra.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* VOICE: hoja técnica de revisión de obra, sobria y precisa (misma familia visual que el visor de Villahermosa).
+   IDEA: la nave como maqueta de revisión: modelo 3D al centro, planta clave y láminas al lado.
+   PICTURE: el modelo 3D de la nave llena la escena; la mini planta acotada en el panel es el mapa para navegar.
+   COLOUR and TYPE: gris de plano, tinta azul acero y un acento óxido; Barlow Condensed + IBM Plex Sans/Mono.
+   LAYOUT: barra de vistas arriba, escena a la izquierda, panel de 410 px a la derecha; se apila en teléfono. */
+:root{
+  --bg:#e5e9ec; --surface:#f3f5f6; --surface-2:#ffffff; --ink:#19222a; --muted:#53626d;
+  --line:#c6cfd5; --line-strong:#97a5ae; --accent:#c4561a; --accent-soft:#f5e1d3; --accent-ink:#ffffff;
+  --ok:#2a7f51; --ok-soft:#dbeee2; --warn:#9b6b06; --warn-soft:#f5ead0; --crit:#b8342a; --crit-soft:#f6dbd7;
+  --info:#2f6696; --info-soft:#dce7f2; --scene:#e1e6e9; --ground:#d3d9d6; --edge:#1b2329;
+  --f-display:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --r:6px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1417; --surface:#151c21; --surface-2:#1b242a; --ink:#e1e7eb; --muted:#93a1ab;
+    --line:#29343c; --line-strong:#44525c; --accent:#ec8a46; --accent-soft:#3a2618; --accent-ink:#1b0f06;
+    --ok:#5ab985; --ok-soft:#163223; --warn:#e0ab45; --warn-soft:#352a10; --crit:#ef6f61; --crit-soft:#3c1b17;
+    --info:#7cafe0; --info-soft:#15293b; --scene:#11181d; --ground:#1a2329; --edge:#06090b; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1417; --surface:#151c21; --surface-2:#1b242a; --ink:#e1e7eb; --muted:#93a1ab;
+  --line:#29343c; --line-strong:#44525c; --accent:#ec8a46; --accent-soft:#3a2618; --accent-ink:#1b0f06;
+  --ok:#5ab985; --ok-soft:#163223; --warn:#e0ab45; --warn-soft:#352a10; --crit:#ef6f61; --crit-soft:#3c1b17;
+  --info:#7cafe0; --info-soft:#15293b; --scene:#11181d; --ground:#1a2329; --edge:#06090b; color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 14px/1.45 var(--f-body);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-top:max(10px,env(safe-area-inset-top,0px));padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}
+
+/* ---------- barra superior ---------- */
+.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.brand{display:flex;flex-direction:column;flex:1 1 300px;min-width:0}
+.ctls{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px 16px}
+.brand h1{margin:0;font:700 1.55rem/1 var(--f-display);letter-spacing:.01em;text-transform:uppercase;text-wrap:balance}
+.brand p{margin:3px 0 0;color:var(--muted);font:400 .78rem/1.3 var(--f-mono)}
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:var(--r);overflow:hidden;background:var(--surface-2)}
+.seg button{border:0;background:transparent;padding:6px 11px;min-height:32px;font:600 .82rem/1 var(--f-display);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;color:var(--muted)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface-2)}
+.seg button:hover:not([aria-pressed="true"]){color:var(--ink);background:var(--surface)}
+.seg-label{font:600 .72rem/1 var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-right:6px}
+.ctl{display:flex;align-items:center}
+
+/* ---------- área de trabajo ---------- */
+.work{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:12px;min-height:0}
+.stage{position:relative;min-height:0;border:1px solid var(--line-strong);border-radius:var(--r);overflow:hidden;background:var(--scene);touch-action:none}
+.stage canvas{display:block;width:100%;height:100%}
+.labels{position:absolute;inset:0;pointer-events:none;z-index:1}
+.labels > div{pointer-events:none}
+.bubble{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--accent);color:var(--accent);background:var(--surface-2);font:700 .78rem/1 var(--f-display);letter-spacing:.02em}
+.ztag{font:700 .8rem/1 var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);background:color-mix(in srgb,var(--surface-2) 70%,transparent);padding:3px 7px;border-radius:3px;white-space:nowrap}
+.etag{pointer-events:auto!important;cursor:pointer;font:700 .8rem/1 var(--f-display);letter-spacing:.04em;padding:3px 6px 2px;border-radius:4px;background:var(--surface-2);border:1px solid var(--line-strong);border-left:4px solid var(--ink);box-shadow:0 1px 2px rgb(0 0 0 / .12);white-space:nowrap;transform:translateY(-8px)}
+.etag.crane{border-left-color:#d9a21b} .etag.jib{border-left-color:#d77a1f} .etag.door{border-left-color:var(--info)}
+.etag.sel{outline:2px solid var(--accent);outline-offset:1px}
+.lvtag{font:500 .68rem/1.1 var(--f-mono);color:var(--ink);background:color-mix(in srgb,var(--surface-2) 88%,transparent);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:3px;padding:2px 5px;white-space:nowrap;transform:translateX(50%)}
+.ntag{font:700 .9rem/1 var(--f-display);color:var(--accent);background:var(--surface-2);border:1.5px solid var(--accent);border-radius:50%;width:24px;height:24px;display:grid;place-items:center}
+.tooltip{position:absolute;z-index:5;pointer-events:none;max-width:290px;padding:7px 9px;border-radius:5px;background:var(--surface-2);border:1px solid var(--line-strong);box-shadow:0 4px 14px rgb(0 0 0 / .18);font-size:.8rem;line-height:1.35}
+.tooltip b{font:600 .95rem/1.1 var(--f-display);letter-spacing:.02em}
+.tooltip .mono{font-family:var(--f-mono);font-size:.74rem;color:var(--muted)}
+.legend{position:absolute;left:10px;bottom:10px;z-index:4;max-width:min(380px,calc(100% - 20px));background:color-mix(in srgb,var(--surface-2) 92%,transparent);border:1px solid var(--line);border-radius:5px;padding:6px 8px;font-size:.72rem;line-height:1.2}
+.legend summary{cursor:pointer;font:600 .74rem/1 var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);list-style:none}
+.legend summary::-webkit-details-marker{display:none}
+.legend ul{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+.legend li{display:flex;align-items:center;gap:6px;min-width:0}
+.sw{display:inline-block;vertical-align:middle;width:11px;height:11px;border-radius:2px;flex:none;border:1px solid rgb(0 0 0 / .25)}
+.hint{position:absolute;right:10px;top:10px;z-index:4;font:400 .72rem/1.3 var(--f-mono);color:var(--muted);background:color-mix(in srgb,var(--surface-2) 85%,transparent);padding:4px 7px;border-radius:4px;max-width:calc(100% - 20px)}
+.loading{position:absolute;inset:0;display:grid;place-items:center;font:600 1rem/1 var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.clipbar{position:absolute;right:10px;bottom:10px;z-index:4;display:flex;align-items:center;gap:8px;background:color-mix(in srgb,var(--surface-2) 92%,transparent);border:1px solid var(--line);border-radius:5px;padding:5px 9px;font:500 .72rem/1 var(--f-mono)}
+.clipbar input{width:140px;accent-color:var(--accent)}
+
+/* ---------- panel ---------- */
+.panel{min-height:0;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--r);overflow:hidden}
+.tabs{display:flex;border-bottom:1px solid var(--line-strong);background:var(--surface-2)}
+.tabs button{flex:1;border:0;background:transparent;padding:10px 4px 8px;min-height:40px;cursor:pointer;font:600 .86rem/1 var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:3px solid transparent}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tabpanel{flex:1;min-height:0;overflow:auto;padding:12px 12px 18px;display:flex;flex-direction:column;gap:12px}
+.tabpanel>*{flex-shrink:0}
+h2{margin:0;font:700 1.15rem/1.1 var(--f-display);letter-spacing:.02em;text-wrap:balance}
+h3{margin:0;font:600 .78rem/1.2 var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+p{margin:0}
+.muted{color:var(--muted)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.small{font-size:.8rem}
+.note{font-size:.8rem;color:var(--muted);background:var(--surface-2);border:1px dashed var(--line-strong);border-radius:5px;padding:8px 10px}
+.btn{border:1px solid var(--line-strong);background:var(--surface-2);border-radius:5px;padding:5px 9px;min-height:30px;cursor:pointer;font:600 .78rem/1 var(--f-display);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
+.btn.acc{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.sm{padding:3px 7px;min-height:26px;font-size:.72rem}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.card{background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.card-head{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.card-head h2{margin-right:auto}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:10px;font:600 .72rem/1.3 var(--f-display);letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);background:var(--surface);color:var(--muted)}
+.chip.info{background:var(--info-soft);color:var(--info);border-color:color-mix(in srgb,var(--info) 35%,transparent)}
+.chip.warn{background:var(--warn-soft);color:var(--warn);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;font-size:.8rem;margin:0}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font-family:var(--f-mono);font-size:.76rem;min-width:0;overflow-wrap:anywhere}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:6px 8px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.fig b{font:700 1.2rem/1 var(--f-display);letter-spacing:.01em;white-space:nowrap}
+.fig span{font-size:.7rem;color:var(--muted);line-height:1.2}
+.plan{background:var(--surface-2);border:1px solid var(--line);border-radius:5px;padding:4px}
+.plan svg{display:block;width:100%;height:auto}
+.plan .env{fill:none;stroke:var(--ink);stroke-width:3}
+.plan .zone{opacity:.5}
+.plan .gl{stroke:var(--accent);stroke-width:1.5;stroke-dasharray:10 6;opacity:.55}
+.plan .bub circle{fill:var(--surface-2);stroke:var(--accent);stroke-width:2.5}
+.plan .bub text{fill:var(--accent);font:700 19px var(--f-display);text-anchor:middle;dominant-baseline:central}
+.plan .run{stroke:var(--muted);stroke-width:2;stroke-dasharray:8 5;fill:none}
+.plan [data-el]{cursor:pointer}
+.plan .col{fill:#2f5d8a}
+.plan .crane{fill:#e0ad2a;fill-opacity:.55;stroke:#9a6f0c;stroke-width:2}
+.plan .jib{stroke:#d77a1f;stroke-width:5;stroke-linecap:round}
+.plan .door{stroke:var(--info);stroke-width:7}
+.plan .pdoor{stroke:var(--info);stroke-width:4;opacity:.7}
+.plan .win{stroke:#3a8aba;stroke-width:5;opacity:.75}
+.plan .mezz{fill:url(#hatch);stroke:var(--muted);stroke-width:1.5}
+.plan .wall{fill:var(--ink)}
+.plan .part{fill:var(--muted);opacity:.65}
+.plan .stair{fill:var(--surface);stroke:var(--muted);stroke-width:1.5}
+.plan .pit{fill:var(--surface);stroke:var(--ink);stroke-width:2}
+.plan .lbl{fill:var(--muted);font:600 24px var(--f-display);letter-spacing:.1em;text-anchor:middle;text-transform:uppercase;paint-order:stroke;stroke:var(--surface-2);stroke-width:5px;pointer-events:none}
+.plan .on{stroke:var(--accent)!important;stroke-width:8!important;fill:var(--accent)!important;fill-opacity:.85!important;opacity:1!important}
+table{border-collapse:collapse;width:100%;font-size:.78rem}
+th{font:600 .7rem/1.2 var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;padding:4px 5px;border-bottom:1px solid var(--line-strong)}
+td{padding:4px 5px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.mono{white-space:nowrap}
+tr[data-el],tr[data-lv]{cursor:pointer}
+tr[data-el]:hover td,tr[data-lv]:hover td{background:var(--surface)}
+tr.on td{background:var(--accent-soft)}
+.grp{border:1px solid var(--line);border-radius:6px;background:var(--surface-2);overflow:hidden}
+.grp summary{cursor:pointer;display:flex;align-items:center;gap:8px;padding:8px 10px;font:600 .9rem/1.1 var(--f-display);letter-spacing:.04em;text-transform:uppercase;list-style:none}
+.grp summary::-webkit-details-marker{display:none}
+.grp summary::before{content:"▸";color:var(--muted);font-size:.8rem;transition:transform .15s}
+.grp[open] summary::before{transform:rotate(90deg)}
+.grp summary small{margin-left:auto;font:500 .72rem/1 var(--f-mono);color:var(--muted);text-transform:none;letter-spacing:0}
+.grp table{border-top:1px solid var(--line)}
+.grp td:first-child{font-weight:600;white-space:nowrap}
+.filter{width:100%;border:1px solid var(--line-strong);border-radius:5px;background:var(--surface-2);padding:7px 9px;font-size:16px}
+.sliders{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:.8rem}
+.sliders input[type=range]{width:100%;accent-color:var(--accent);min-height:28px}
+.sliders output{font:500 .74rem/1 var(--f-mono);min-width:4.6em;text-align:right}
+.thumbs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.thumbs figure{margin:0;display:flex;flex-direction:column;gap:3px;min-width:0}
+.thumbs button{border:1px solid var(--line);border-radius:4px;background:#fff;padding:0;cursor:zoom-in;overflow:hidden;aspect-ratio:16/9}
+.thumbs img{display:block;width:100%;height:100%;object-fit:contain}
+.thumbs figcaption{font:500 .7rem/1.25 var(--f-mono);color:var(--muted)}
+.layers{display:flex;flex-direction:column;gap:2px}
+.layers label{display:flex;align-items:center;gap:9px;padding:6px 4px;border-bottom:1px solid var(--line);font-size:.86rem;cursor:pointer;min-height:36px}
+.layers label .sw{width:14px;height:10px}
+.layers small{margin-left:auto;font-family:var(--f-mono);font-size:.7rem;color:var(--muted)}
+.layers input{accent-color:var(--accent);width:16px;height:16px}
+ul.notes{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:.8rem}
+
+/* ---------- visor de láminas ---------- */
+.lightbox{position:fixed;inset:0;z-index:50;background:rgb(10 14 17 / .82);display:flex;flex-direction:column;
+  padding:max(10px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.lb-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-bottom:8px;color:#e8edf0}
+.lb-bar strong{font:700 1.05rem/1.1 var(--f-display);letter-spacing:.03em;margin-right:auto;min-width:0}
+.lb-bar .btn{background:#1d262c;color:#e8edf0;border-color:#4a5862}
+.lb-view{flex:1;min-height:0;overflow:auto;background:#fff;border-radius:4px;cursor:grab;touch-action:pan-x pan-y}
+.lb-view.drag{cursor:grabbing}
+.lb-view img{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
+
+/* ---------- inspector ---------- */
+.insp{position:absolute;left:10px;top:10px;z-index:6;width:min(350px,calc(100% - 20px));max-height:calc(100% - 20px);display:flex;flex-direction:column;background:var(--surface-2);border:1px solid var(--line-strong);border-radius:6px;box-shadow:0 10px 30px rgb(0 0 0 / .22);overflow:hidden}
+.insp-head{display:flex;align-items:flex-start;gap:9px;padding:10px 10px 8px;border-bottom:1px solid var(--line)}
+.insp-head .sw{width:16px;height:16px;margin-top:3px}
+.insp-head .ttl{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.insp-head b{font:700 1.12rem/1.05 var(--f-display);letter-spacing:.02em}
+.insp-head small{font-size:.76rem;color:var(--muted);line-height:1.3}
+.insp-x{border:0;background:transparent;font-size:1.35rem;line-height:1;cursor:pointer;color:var(--muted);padding:0 6px;min-height:32px}
+.insp-x:hover{color:var(--ink)}
+.insp-body{overflow:auto;padding:9px 10px 12px;display:flex;flex-direction:column;gap:10px}
+.insp .kv{font-size:.76rem}
+.insp .kv dd{font-size:.72rem}
+.insp .src{font:400 .68rem/1.3 var(--f-mono);color:var(--muted)}
+@media (max-width: 600px){ .insp{left:6px;right:6px;top:auto;bottom:6px;width:auto;max-height:48%} .hint{display:none} .bubble{width:20px;height:20px;font-size:.66rem} .legend{display:none} .clipbar{display:none}
+  .lvtag{display:none} .etag{font-size:.66rem;padding:2px 4px 1px;border-left-width:3px} .ztag{font-size:.66rem} .figs{grid-template-columns:repeat(2,minmax(0,1fr))} .brand p{font-size:.7rem} }
+@media (max-width: 860px){
+  html,body{height:auto}
+  .app{height:auto}
+  .work{grid-template-columns:1fr}
+  .stage{height:60vh;min-height:340px}
+  .ctls{justify-content:flex-start}
+  .tabpanel{overflow:visible}
+  .legend ul{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion: reduce){ *{transition:none!important;animation:none!important} }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <h1>Nave industrial · Liebherr</h1>
+      <p>Modelo 3D desde 2601_LB_NV_A1_01 (planta baja, estructura, cubierta) y 2601_LB_MP_A1_03 (cortes) · ejes 74.74 × 30.85 m · pretil +25.39 m</p>
+    </div>
+    <div class="ctls">
+      <div class="ctl"><span class="seg-label">Vista</span>
+        <div class="seg" id="views">
+          <button type="button" data-view="iso" aria-pressed="true">Iso</button>
+          <button type="button" data-view="plan" aria-pressed="false">Planta</button>
+          <button type="button" data-view="sur" aria-pressed="false">Sur</button>
+          <button type="button" data-view="este" aria-pressed="false">Este</button>
+          <button type="button" data-view="interior" aria-pressed="false">Interior</button>
+        </div>
+      </div>
+      <div class="ctl"><span class="seg-label">Envolvente</span>
+        <div class="seg" id="envmode">
+          <button type="button" data-env="solid" aria-pressed="false" title="Fachadas y lámina de cubierta opacas">Sólida</button>
+          <button type="button" data-env="transp" aria-pressed="true" title="Fachadas y cubierta translúcidas para ver el interior">Transp.</button>
+          <button type="button" data-env="off" aria-pressed="false" title="Oculta fachadas y lámina de cubierta">Oculta</button>
+        </div>
+      </div>
+      <div class="ctl"><span class="seg-label">Corte</span>
+        <div class="seg" id="cuts">
+          <button type="button" data-cut="all" aria-pressed="true" title="Modelo completo">Todo</button>
+          <button type="button" data-cut="gruas" aria-pressed="false" title="Corta arriba de N+21.80: quita armaduras y cubierta">Grúas</button>
+          <button type="button" data-cut="mezz" aria-pressed="false" title="Corta arriba de N+7.50">Mezz.</button>
+          <button type="button" data-cut="piso" aria-pressed="false" title="Corta arriba de N+1.30">Piso</button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <div class="work">
+    <section class="stage" id="stage" aria-label="Modelo 3D de la nave">
+      <div class="loading" id="loading">Cargando modelo 3D…</div>
+      <div class="tooltip" id="tooltip" hidden></div>
+      <section class="insp" id="insp" hidden aria-label="Elemento seleccionado"></section>
+      <details class="legend" id="legend" open>
+        <summary>Simbología</summary>
+        <ul id="legend-list"></ul>
+      </details>
+      <div class="clipbar" id="clipbar" hidden><span>Corte N+</span><input type="range" id="clip-z" min="0.5" max="26" step="0.1" value="21.8" aria-label="Altura del corte horizontal"><output id="clip-out">21.80</output></div>
+      <div class="hint" id="hint">Arrastra: girar · Rueda presionada o clic der.: mover · Rueda: zoom al cursor · Clic: seleccionar</div>
+    </section>
+    <aside class="panel" aria-label="Panel">
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" id="t-nave" aria-controls="p-nave" aria-selected="true">Nave</button>
+        <button type="button" role="tab" id="t-ele" aria-controls="p-ele" aria-selected="false">Elementos</button>
+        <button type="button" role="tab" id="t-pla" aria-controls="p-pla" aria-selected="false">Planos</button>
+        <button type="button" role="tab" id="t-cap" aria-controls="p-cap" aria-selected="false">Capas</button>
+      </div>
+      <div class="tabpanel" role="tabpanel" id="p-nave" aria-labelledby="t-nave"></div>
+      <div class="tabpanel" role="tabpanel" id="p-ele" aria-labelledby="t-ele" hidden></div>
+      <div class="tabpanel" role="tabpanel" id="p-pla" aria-labelledby="t-pla" hidden></div>
+      <div class="tabpanel" role="tabpanel" id="p-cap" aria-labelledby="t-cap" hidden></div>
+    </aside>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-labelledby="lb-title">
+  <div class="lb-bar">
+    <strong id="lb-title">Lámina</strong>
+    <button type="button" class="btn sm" id="lb-prev" aria-label="Lámina anterior">‹</button>
+    <button type="button" class="btn sm" id="lb-next" aria-label="Lámina siguiente">›</button>
+    <button type="button" class="btn sm" id="lb-out" aria-label="Alejar">−</button>
+    <button type="button" class="btn sm" id="lb-fit">Ajustar</button>
+    <button type="button" class="btn sm" id="lb-in" aria-label="Acercar">+</button>
+    <button type="button" class="btn sm acc" id="lb-close">Cerrar</button>
+  </div>
+  <div class="lb-view" id="lb-view"><img id="lb-img" alt=""></div>
+</div>
+
+<script type="application/json" id="nave-data">__NAVE_DATA__</script>
+<script type="application/json" id="planos-data">__PLANOS_DATA__</script>
+<!--THREE_BUNDLE-->
+<!--APP-->
+</body>
+</html>
