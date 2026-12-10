@@ -1050,7 +1050,7 @@ applyTheme();
 if (window.matchMedia('(pointer: coarse)').matches) $('#hint').textContent = '1 dedo: girar · 2 dedos: zoom y mover · Toque: seleccionar';
 resize();
 { const [p0, t0] = VIEWS.iso(); camera.position.copy(p0); controls.target.copy(t0); }
-if (stage.clientHeight < 640 || stage.clientWidth < 760) $('#legend').open = false;
+if (stage.clientHeight < 700 || stage.clientWidth < 900) $('#legend').open = false;   // iPad vertical y pantallas medianas: simbología cerrada
 renderNave(); renderElementos(); renderPlanos(); renderCapas();
 setEnv('transp'); applyLayers();
 $('#loading').remove();

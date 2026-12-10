@@ -208,7 +208,6 @@ ul.notes{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;f
   .stage{height:60vh;min-height:340px}
   .ctls{justify-content:flex-start}
   .tabpanel{overflow:visible}
-  .legend ul{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion: reduce){ *{transition:none!important;animation:none!important} }
 </style>
@@ -5026,7 +5025,7 @@ applyTheme();
 if (window.matchMedia('(pointer: coarse)').matches) $('#hint').textContent = '1 dedo: girar · 2 dedos: zoom y mover · Toque: seleccionar';
 resize();
 { const [p0, t0] = VIEWS.iso(); camera.position.copy(p0); controls.target.copy(t0); }
-if (stage.clientHeight < 640 || stage.clientWidth < 760) $('#legend').open = false;
+if (stage.clientHeight < 700 || stage.clientWidth < 900) $('#legend').open = false;   // iPad vertical y pantallas medianas: simbología cerrada
 renderNave(); renderElementos(); renderPlanos(); renderCapas();
 setEnv('transp'); applyLayers();
 $('#loading').remove();
