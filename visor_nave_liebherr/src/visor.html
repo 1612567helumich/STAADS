@@ -87,7 +87,7 @@ button,select,input{font:inherit;color:inherit}
 .sw{display:inline-block;vertical-align:middle;width:11px;height:11px;border-radius:2px;flex:none;border:1px solid rgb(0 0 0 / .25)}
 .hint{position:absolute;right:10px;top:10px;z-index:4;font:400 .72rem/1.3 var(--f-mono);color:var(--muted);background:color-mix(in srgb,var(--surface-2) 85%,transparent);padding:4px 7px;border-radius:4px;max-width:calc(100% - 20px)}
 .loading{position:absolute;inset:0;display:grid;place-items:center;font:600 1rem/1 var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.clipbar{position:absolute;right:10px;bottom:10px;z-index:4;display:flex;align-items:center;gap:8px;background:color-mix(in srgb,var(--surface-2) 92%,transparent);border:1px solid var(--line);border-radius:5px;padding:5px 9px;font:500 .72rem/1 var(--f-mono)}
+.clipbar{position:absolute;right:10px;bottom:54px;z-index:4;display:flex;align-items:center;gap:8px;background:color-mix(in srgb,var(--surface-2) 92%,transparent);border:1px solid var(--line);border-radius:5px;padding:5px 9px;font:500 .72rem/1 var(--f-mono)}
 .clipbar input{width:140px;accent-color:var(--accent)}
 
 /* ---------- panel ---------- */
@@ -177,14 +177,14 @@ tr.on td{background:var(--accent-soft)}
 ul.notes{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:.8rem}
 
 /* ---------- visor de láminas ---------- */
-.lightbox{position:fixed;inset:0;z-index:50;background:rgb(10 14 17 / .82);display:flex;flex-direction:column;
+.lightbox{position:fixed;inset:0;z-index:50;background:rgb(10 14 17 / .96);display:flex;flex-direction:column;
   padding:max(10px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .lb-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-bottom:8px;color:#e8edf0}
 .lb-bar strong{font:700 1.05rem/1.1 var(--f-display);letter-spacing:.03em;margin-right:auto;min-width:0}
 .lb-bar .btn{background:#1d262c;color:#e8edf0;border-color:#4a5862}
-.lb-view{flex:1;min-height:0;overflow:auto;background:#fff;border-radius:4px;cursor:grab;touch-action:pan-x pan-y}
+.lb-view{flex:1;min-height:0;overflow:auto;background:#fff;border-radius:4px;cursor:grab;touch-action:pan-x pan-y;display:flex}
 .lb-view.drag{cursor:grabbing}
-.lb-view img{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
+.lb-view img{display:block;flex:none;margin:auto;max-width:none;user-select:none;-webkit-user-drag:none}
 
 /* ---------- inspector ---------- */
 .insp{position:absolute;left:10px;top:10px;z-index:6;width:min(350px,calc(100% - 20px));max-height:calc(100% - 20px);display:flex;flex-direction:column;background:var(--surface-2);border:1px solid var(--line-strong);border-radius:6px;box-shadow:0 10px 30px rgb(0 0 0 / .22);overflow:hidden}
@@ -199,7 +199,34 @@ ul.notes{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;f
 .insp .kv{font-size:.76rem}
 .insp .kv dd{font-size:.72rem}
 .insp .src{font:400 .68rem/1.3 var(--f-mono);color:var(--muted)}
-@media (max-width: 600px){ .insp{left:6px;right:6px;top:auto;bottom:6px;width:auto;max-height:48%} .hint{display:none} .bubble{width:20px;height:20px;font-size:.66rem} .legend{display:none} .clipbar{display:none}
+
+/* ---------- arrastre de grúas y dibujo a mano alzada (como en el visor de Villahermosa) ---------- */
+.stage canvas,.labels{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tooltip .tip-drag{margin-top:5px;padding-top:4px;border-top:1px solid var(--line);font:600 .72rem/1.2 var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.stage.grabbing canvas{cursor:grabbing!important}
+.draw-fab{position:absolute;right:10px;bottom:10px;z-index:5;display:flex;gap:6px}
+.draw-bar{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:8;display:none;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;width:max-content;max-width:calc(100% - 20px);padding:6px 8px;background:var(--surface-2);border:1px solid var(--line-strong);border-radius:8px;box-shadow:0 4px 14px rgb(0 0 0 / .18)}
+.stage.drawing3d .draw-bar{display:flex}
+.stage.drawing3d .legend,.stage.drawing3d .insp,.stage.drawing3d .tooltip,.stage.drawing3d .draw-fab{display:none}
+.stage.drawing3d canvas{cursor:crosshair!important}
+.stage.drawing3d .hint{top:auto;bottom:10px}
+.btn.armed,.btn.armed:hover{background:var(--crit);border-color:var(--crit);color:#fff}
+.draw-bar .sep{width:1px;align-self:stretch;background:var(--line)}
+.draw-bar .btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.draw-bar .btn:disabled{opacity:.4;cursor:default}
+.draw-bar .btn.ico{min-width:34px;padding:0 6px;font:700 1.05rem/1 system-ui,sans-serif;letter-spacing:0}
+.draw-bar .clr{width:24px;height:24px;border-radius:50%;border:2px solid var(--surface-2);box-shadow:0 0 0 1px var(--line-strong);cursor:pointer;padding:0}
+.draw-bar .clr[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ink)}
+.draw-bar .wd{width:30px;height:28px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line-strong);border-radius:5px;background:var(--surface-2);cursor:pointer;padding:0}
+.draw-bar .wd i{display:block;border-radius:50%;background:var(--ink)}
+.draw-bar .wd[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.lb-note{display:none;font:400 .74rem/1.3 var(--f-mono);color:#b8c4cc}
+.lightbox.img-mode .lb-note{display:inline}
+.lightbox.img-mode #lb-prev,.lightbox.img-mode #lb-next{display:none}
+.lightbox.img-mode .lb-view{background:transparent}
+.lightbox.img-mode .lb-view img{border-radius:4px;box-shadow:0 8px 28px rgb(0 0 0 / .45)}
+@media (pointer: coarse){ .draw-bar{gap:5px} .draw-bar .btn{min-height:34px} .draw-bar .clr{width:30px;height:30px} .draw-bar .wd{width:36px;height:34px} }
+@media (max-width: 600px){ .stage.has-insp .draw-fab{display:none} .draw-bar{gap:4px;padding:5px 6px} .draw-bar .clr{width:27px;height:27px} .draw-bar .wd{width:31px;height:31px} .insp{left:6px;right:6px;top:auto;bottom:6px;width:auto;max-height:48%} .hint{display:none} .bubble{width:20px;height:20px;font-size:.66rem} .legend{display:none} .clipbar{display:none}
   .lvtag{display:none} .etag{font-size:.66rem;padding:2px 4px 1px;border-left-width:3px} .ztag{font-size:.66rem} .figs{grid-template-columns:repeat(2,minmax(0,1fr))} .brand p{font-size:.7rem} }
 @media (max-width: 860px){
   html,body{height:auto}
@@ -256,7 +283,29 @@ ul.notes{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;f
         <ul id="legend-list"></ul>
       </details>
       <div class="clipbar" id="clipbar" hidden><span>Corte N+</span><input type="range" id="clip-z" min="0.5" max="26" step="0.1" value="21.8" aria-label="Altura del corte horizontal"><output id="clip-out">21.80</output></div>
-      <div class="hint" id="hint">Arrastra: girar · Rueda presionada o clic der.: mover · Rueda: zoom al cursor · Clic: seleccionar</div>
+      <div class="hint" id="hint">Arrastra: girar · Rueda presionada o clic der.: mover · Rueda: zoom al cursor · Clic: seleccionar · Grúas y plumas: arrástralas (el cable sube o baja el gancho)</div>
+      <div class="draw-fab" id="draw-fab"><button type="button" class="btn acc" id="draw-start" title="Dibujar sobre el modelo: los trazos se quedan pegados al girar (Apple Pencil o mouse; con los dedos giras)">✎ Dibujar</button></div>
+      <div class="draw-bar" id="draw-bar" role="toolbar" aria-label="Dibujo">
+        <button type="button" class="btn sm" data-dtool="pen" aria-pressed="true">Lápiz</button>
+        <button type="button" class="btn sm" data-dtool="erase" aria-pressed="false">Borrador</button>
+        <button type="button" class="btn sm" id="draw-finger" aria-pressed="false" title="Dibujar también con el dedo, sin Apple Pencil (dos dedos siguen haciendo zoom)">Dedo</button>
+        <span class="sep"></span>
+        <button type="button" class="clr" data-dcolor="#e0262b" aria-label="Rojo" aria-pressed="true" style="background:#e0262b"></button>
+        <button type="button" class="clr" data-dcolor="#1f5fd1" aria-label="Azul" aria-pressed="false" style="background:#1f5fd1"></button>
+        <button type="button" class="clr" data-dcolor="#13a05a" aria-label="Verde" aria-pressed="false" style="background:#13a05a"></button>
+        <button type="button" class="clr" data-dcolor="#f08a00" aria-label="Naranja" aria-pressed="false" style="background:#f08a00"></button>
+        <button type="button" class="clr" data-dcolor="#1b2329" aria-label="Negro" aria-pressed="false" style="background:#1b2329"></button>
+        <span class="sep"></span>
+        <button type="button" class="wd" data-dsize="2" aria-label="Fino" aria-pressed="false"><i style="width:4px;height:4px"></i></button>
+        <button type="button" class="wd" data-dsize="4" aria-label="Medio" aria-pressed="true"><i style="width:7px;height:7px"></i></button>
+        <button type="button" class="wd" data-dsize="8" aria-label="Grueso" aria-pressed="false"><i style="width:12px;height:12px"></i></button>
+        <span class="sep"></span>
+        <button type="button" class="btn sm ico" data-dact="undo" aria-label="Deshacer" title="Deshacer (Ctrl+Z)">↶</button>
+        <button type="button" class="btn sm ico" data-dact="redo" aria-label="Rehacer" title="Rehacer (Ctrl+Mayús+Z)">↷</button>
+        <button type="button" class="btn sm" data-dact="clear">Borrar todo</button>
+        <button type="button" class="btn sm" data-dact="png">Imagen</button>
+        <button type="button" class="btn sm acc" data-dact="done">Listo</button>
+      </div>
     </section>
     <aside class="panel" aria-label="Panel">
       <div class="tabs" role="tablist">
@@ -276,6 +325,7 @@ ul.notes{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;f
 <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-labelledby="lb-title">
   <div class="lb-bar">
     <strong id="lb-title">Lámina</strong>
+    <span class="lb-note" id="lb-note">Para guardarla: clic derecho → «Guardar imagen como…»</span>
     <button type="button" class="btn sm" id="lb-prev" aria-label="Lámina anterior">‹</button>
     <button type="button" class="btn sm" id="lb-next" aria-label="Lámina siguiente">›</button>
     <button type="button" class="btn sm" id="lb-out" aria-label="Alejar">−</button>

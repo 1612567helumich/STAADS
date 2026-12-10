@@ -87,7 +87,7 @@ button,select,input{font:inherit;color:inherit}
 .sw{display:inline-block;vertical-align:middle;width:11px;height:11px;border-radius:2px;flex:none;border:1px solid rgb(0 0 0 / .25)}
 .hint{position:absolute;right:10px;top:10px;z-index:4;font:400 .72rem/1.3 var(--f-mono);color:var(--muted);background:color-mix(in srgb,var(--surface-2) 85%,transparent);padding:4px 7px;border-radius:4px;max-width:calc(100% - 20px)}
 .loading{position:absolute;inset:0;display:grid;place-items:center;font:600 1rem/1 var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.clipbar{position:absolute;right:10px;bottom:10px;z-index:4;display:flex;align-items:center;gap:8px;background:color-mix(in srgb,var(--surface-2) 92%,transparent);border:1px solid var(--line);border-radius:5px;padding:5px 9px;font:500 .72rem/1 var(--f-mono)}
+.clipbar{position:absolute;right:10px;bottom:54px;z-index:4;display:flex;align-items:center;gap:8px;background:color-mix(in srgb,var(--surface-2) 92%,transparent);border:1px solid var(--line);border-radius:5px;padding:5px 9px;font:500 .72rem/1 var(--f-mono)}
 .clipbar input{width:140px;accent-color:var(--accent)}
 
 /* ---------- panel ---------- */
@@ -177,14 +177,14 @@ tr.on td{background:var(--accent-soft)}
 ul.notes{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:.8rem}
 
 /* ---------- visor de láminas ---------- */
-.lightbox{position:fixed;inset:0;z-index:50;background:rgb(10 14 17 / .82);display:flex;flex-direction:column;
+.lightbox{position:fixed;inset:0;z-index:50;background:rgb(10 14 17 / .96);display:flex;flex-direction:column;
   padding:max(10px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .lb-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-bottom:8px;color:#e8edf0}
 .lb-bar strong{font:700 1.05rem/1.1 var(--f-display);letter-spacing:.03em;margin-right:auto;min-width:0}
 .lb-bar .btn{background:#1d262c;color:#e8edf0;border-color:#4a5862}
-.lb-view{flex:1;min-height:0;overflow:auto;background:#fff;border-radius:4px;cursor:grab;touch-action:pan-x pan-y}
+.lb-view{flex:1;min-height:0;overflow:auto;background:#fff;border-radius:4px;cursor:grab;touch-action:pan-x pan-y;display:flex}
 .lb-view.drag{cursor:grabbing}
-.lb-view img{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
+.lb-view img{display:block;flex:none;margin:auto;max-width:none;user-select:none;-webkit-user-drag:none}
 
 /* ---------- inspector ---------- */
 .insp{position:absolute;left:10px;top:10px;z-index:6;width:min(350px,calc(100% - 20px));max-height:calc(100% - 20px);display:flex;flex-direction:column;background:var(--surface-2);border:1px solid var(--line-strong);border-radius:6px;box-shadow:0 10px 30px rgb(0 0 0 / .22);overflow:hidden}
@@ -199,7 +199,34 @@ ul.notes{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;f
 .insp .kv{font-size:.76rem}
 .insp .kv dd{font-size:.72rem}
 .insp .src{font:400 .68rem/1.3 var(--f-mono);color:var(--muted)}
-@media (max-width: 600px){ .insp{left:6px;right:6px;top:auto;bottom:6px;width:auto;max-height:48%} .hint{display:none} .bubble{width:20px;height:20px;font-size:.66rem} .legend{display:none} .clipbar{display:none}
+
+/* ---------- arrastre de grúas y dibujo a mano alzada (como en el visor de Villahermosa) ---------- */
+.stage canvas,.labels{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tooltip .tip-drag{margin-top:5px;padding-top:4px;border-top:1px solid var(--line);font:600 .72rem/1.2 var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.stage.grabbing canvas{cursor:grabbing!important}
+.draw-fab{position:absolute;right:10px;bottom:10px;z-index:5;display:flex;gap:6px}
+.draw-bar{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:8;display:none;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;width:max-content;max-width:calc(100% - 20px);padding:6px 8px;background:var(--surface-2);border:1px solid var(--line-strong);border-radius:8px;box-shadow:0 4px 14px rgb(0 0 0 / .18)}
+.stage.drawing3d .draw-bar{display:flex}
+.stage.drawing3d .legend,.stage.drawing3d .insp,.stage.drawing3d .tooltip,.stage.drawing3d .draw-fab{display:none}
+.stage.drawing3d canvas{cursor:crosshair!important}
+.stage.drawing3d .hint{top:auto;bottom:10px}
+.btn.armed,.btn.armed:hover{background:var(--crit);border-color:var(--crit);color:#fff}
+.draw-bar .sep{width:1px;align-self:stretch;background:var(--line)}
+.draw-bar .btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.draw-bar .btn:disabled{opacity:.4;cursor:default}
+.draw-bar .btn.ico{min-width:34px;padding:0 6px;font:700 1.05rem/1 system-ui,sans-serif;letter-spacing:0}
+.draw-bar .clr{width:24px;height:24px;border-radius:50%;border:2px solid var(--surface-2);box-shadow:0 0 0 1px var(--line-strong);cursor:pointer;padding:0}
+.draw-bar .clr[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ink)}
+.draw-bar .wd{width:30px;height:28px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line-strong);border-radius:5px;background:var(--surface-2);cursor:pointer;padding:0}
+.draw-bar .wd i{display:block;border-radius:50%;background:var(--ink)}
+.draw-bar .wd[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.lb-note{display:none;font:400 .74rem/1.3 var(--f-mono);color:#b8c4cc}
+.lightbox.img-mode .lb-note{display:inline}
+.lightbox.img-mode #lb-prev,.lightbox.img-mode #lb-next{display:none}
+.lightbox.img-mode .lb-view{background:transparent}
+.lightbox.img-mode .lb-view img{border-radius:4px;box-shadow:0 8px 28px rgb(0 0 0 / .45)}
+@media (pointer: coarse){ .draw-bar{gap:5px} .draw-bar .btn{min-height:34px} .draw-bar .clr{width:30px;height:30px} .draw-bar .wd{width:36px;height:34px} }
+@media (max-width: 600px){ .stage.has-insp .draw-fab{display:none} .draw-bar{gap:4px;padding:5px 6px} .draw-bar .clr{width:27px;height:27px} .draw-bar .wd{width:31px;height:31px} .insp{left:6px;right:6px;top:auto;bottom:6px;width:auto;max-height:48%} .hint{display:none} .bubble{width:20px;height:20px;font-size:.66rem} .legend{display:none} .clipbar{display:none}
   .lvtag{display:none} .etag{font-size:.66rem;padding:2px 4px 1px;border-left-width:3px} .ztag{font-size:.66rem} .figs{grid-template-columns:repeat(2,minmax(0,1fr))} .brand p{font-size:.7rem} }
 @media (max-width: 860px){
   html,body{height:auto}
@@ -256,7 +283,29 @@ ul.notes{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;f
         <ul id="legend-list"></ul>
       </details>
       <div class="clipbar" id="clipbar" hidden><span>Corte N+</span><input type="range" id="clip-z" min="0.5" max="26" step="0.1" value="21.8" aria-label="Altura del corte horizontal"><output id="clip-out">21.80</output></div>
-      <div class="hint" id="hint">Arrastra: girar · Rueda presionada o clic der.: mover · Rueda: zoom al cursor · Clic: seleccionar</div>
+      <div class="hint" id="hint">Arrastra: girar · Rueda presionada o clic der.: mover · Rueda: zoom al cursor · Clic: seleccionar · Grúas y plumas: arrástralas (el cable sube o baja el gancho)</div>
+      <div class="draw-fab" id="draw-fab"><button type="button" class="btn acc" id="draw-start" title="Dibujar sobre el modelo: los trazos se quedan pegados al girar (Apple Pencil o mouse; con los dedos giras)">✎ Dibujar</button></div>
+      <div class="draw-bar" id="draw-bar" role="toolbar" aria-label="Dibujo">
+        <button type="button" class="btn sm" data-dtool="pen" aria-pressed="true">Lápiz</button>
+        <button type="button" class="btn sm" data-dtool="erase" aria-pressed="false">Borrador</button>
+        <button type="button" class="btn sm" id="draw-finger" aria-pressed="false" title="Dibujar también con el dedo, sin Apple Pencil (dos dedos siguen haciendo zoom)">Dedo</button>
+        <span class="sep"></span>
+        <button type="button" class="clr" data-dcolor="#e0262b" aria-label="Rojo" aria-pressed="true" style="background:#e0262b"></button>
+        <button type="button" class="clr" data-dcolor="#1f5fd1" aria-label="Azul" aria-pressed="false" style="background:#1f5fd1"></button>
+        <button type="button" class="clr" data-dcolor="#13a05a" aria-label="Verde" aria-pressed="false" style="background:#13a05a"></button>
+        <button type="button" class="clr" data-dcolor="#f08a00" aria-label="Naranja" aria-pressed="false" style="background:#f08a00"></button>
+        <button type="button" class="clr" data-dcolor="#1b2329" aria-label="Negro" aria-pressed="false" style="background:#1b2329"></button>
+        <span class="sep"></span>
+        <button type="button" class="wd" data-dsize="2" aria-label="Fino" aria-pressed="false"><i style="width:4px;height:4px"></i></button>
+        <button type="button" class="wd" data-dsize="4" aria-label="Medio" aria-pressed="true"><i style="width:7px;height:7px"></i></button>
+        <button type="button" class="wd" data-dsize="8" aria-label="Grueso" aria-pressed="false"><i style="width:12px;height:12px"></i></button>
+        <span class="sep"></span>
+        <button type="button" class="btn sm ico" data-dact="undo" aria-label="Deshacer" title="Deshacer (Ctrl+Z)">↶</button>
+        <button type="button" class="btn sm ico" data-dact="redo" aria-label="Rehacer" title="Rehacer (Ctrl+Mayús+Z)">↷</button>
+        <button type="button" class="btn sm" data-dact="clear">Borrar todo</button>
+        <button type="button" class="btn sm" data-dact="png">Imagen</button>
+        <button type="button" class="btn sm acc" data-dact="done">Listo</button>
+      </div>
     </section>
     <aside class="panel" aria-label="Panel">
       <div class="tabs" role="tablist">
@@ -276,6 +325,7 @@ ul.notes{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;f
 <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-labelledby="lb-title">
   <div class="lb-bar">
     <strong id="lb-title">Lámina</strong>
+    <span class="lb-note" id="lb-note">Para guardarla: clic derecho → «Guardar imagen como…»</span>
     <button type="button" class="btn sm" id="lb-prev" aria-label="Lámina anterior">‹</button>
     <button type="button" class="btn sm" id="lb-next" aria-label="Lámina siguiente">›</button>
     <button type="button" class="btn sm" id="lb-out" aria-label="Alejar">−</button>
@@ -3988,6 +4038,7 @@ const V = (x, y, z) => new THREE.Vector3(x - CX, z, CY - y);
 const nf = (v, d = 2) => Number(v).toLocaleString('es-MX', { minimumFractionDigits: d, maximumFractionDigits: d });
 const lvl = v => (v >= 0 ? '+' : '−') + nf(Math.abs(v));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const ENV = N.envolvente;
 
 /* =====================================================================
@@ -4014,9 +4065,18 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 900);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true; controls.dampingFactor = 0.09; controls.screenSpacePanning = true;
-controls.minDistance = 1.5; controls.maxDistance = 520;
+// El zoom (rueda, trackpad y pellizco) lo hace el visor, ver 7b: el de OrbitControls r160 salta al tope con
+// devicePixelRatio < 1 (navegador al 90 %), casi no responde a la rueda por líneas (Firefox) y se atora cerca del objetivo.
+controls.enableZoom = false; controls.minDistance = 0.05; controls.maxDistance = 5000;
 controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.PAN };
-controls.zoomToCursor = true;
+controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: -1 };       // dos dedos: zoom y desplazamiento propios (7b)
+// Detiene la inercia del último giro (amortiguación) sin mover la cámara: al volar a una vista, tomar una grúa o dibujar
+const _iP = new THREE.Vector3(), _iT = new THREE.Vector3();
+function stopInertia() {
+  _iP.copy(camera.position); _iT.copy(controls.target);
+  controls.enableDamping = false; controls.update(); controls.enableDamping = true;
+  camera.position.copy(_iP); controls.target.copy(_iT); camera.lookAt(_iT);
+}
 renderer.domElement.addEventListener('mousedown', ev => { if (ev.button === 1) ev.preventDefault(); });
 renderer.domElement.addEventListener('auxclick', ev => { if (ev.button === 1) ev.preventDefault(); });
 scene.add(new THREE.HemisphereLight(0xffffff, 0x7d8b95, 1.1));
@@ -4113,6 +4173,7 @@ const LAYERS = [
   ['plano', 'Planta baja sobre el piso', '#3b4046'],
   ['ejes', 'Ejes y niveles', '#c4561a'],
   ['rotulos', 'Rótulos', '#19222a'],
+  ['trazos', 'Trazos dibujados', '#e0262b'],
 ];
 for (const [k] of LAYERS) { G[k] = new THREE.Group(); G[k].name = k; scene.add(G[k]); }
 
@@ -4314,51 +4375,80 @@ function girderGeo(y0, y1, w) {
   const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts), { depth: w, bevelEnabled: false });
   g.rotateY(Math.PI / 2); g.translate(-w / 2, 0, 0); return g;
 }
+// Zonas de agarre invisibles a lo largo del cable: se toman con el cursor aunque no se dibujen
+const gripMat = new THREE.MeshBasicMaterial({ visible: false });
+const gripGeo = new THREE.CylinderGeometry(0.45, 0.45, 1, 8);
+const HOOK_Z0 = 15.6;                                          // lecho bajo del bloque del gancho, como se dibujó
+function setCraneHook(c, hz) {
+  c.hz = clamp(hz, c.hzMin, c.hzMax);
+  c.hookG.position.y = c.hz - HOOK_Z0;
+  const top = LV.gruaCarro[0], bot = c.hz + 0.7, a = c.cable.geometry.attributes.position;
+  for (let i = 0; i < 4; i++) a.setY(i, i % 2 ? bot : top);
+  a.needsUpdate = true; c.cable.geometry.computeBoundingSphere();
+  c.grip.scale.y = Math.max(0.05, top - bot); c.grip.position.y = (top + bot) / 2;
+}
 for (const c of N.gruas) {
   const grp = new THREE.Group(); grp.position.x = c.xc - CX; G.gruas.add(grp);
   const trolley = new THREE.Group(); grp.add(trolley);
   const ty0 = c.carro.y0, ty1 = c.carro.y1;
   el(c.id, c.nombre, 'Grúas', [['Tipo', 'Grúa viajera birriel, puente de dos trabes'], ['Claro entre rieles', `${nf(SPAN)} m`], ['Riel', lvl(LV.rielSup)], ['Puente', `${lvl(LV.gruaPuenteInfCentro)} a ${lvl(LV.gruaPuenteSup)}`], ['Testeros', `${nf(c.testero[1] - c.testero[0])} m entre ejes de ruedas · ${lvl(LV.gruaTesteros[0])} a ${lvl(LV.gruaTesteros[1])}`], ['Carro', `${nf(c.carro.x1 - c.carro.x0)} × ${nf(ty1 - ty0)} m · ${lvl(LV.gruaCarro[0])} a ${lvl(LV.gruaCarro[1])}`], ['Posición dibujada', `X ${nf(c.xc, 3)}`], ['Recorrido', `X ${nf(TRAVEL[0])} → ${nf(TRAVEL[1])} (eje del puente)`], ['Capacidad', 'no indicada en los DXF']], { color: COL.grua, src: 'Planta baja · A-0-PRO-SECUNDARIA · cortes', sheet: 'lam_corte_trans_B', layer: 'gruas' });
-  const add = (mesh, parent = grp) => { reg(mesh, c.id); parent.add(mesh); return mesh; };
-  const lbox = (x0, y0, z0, x1, y1, z1, m, parent = grp, edges = true) => {
+  // arrastre: 'bridge' corre por el carril · 'trolley' sigue al cursor (carro y puente) · 'hook' sube o baja el gancho
+  const add = (mesh, parent = grp, drag = 'bridge') => { mesh.userData.drag = drag; reg(mesh, c.id); parent.add(mesh); return mesh; };
+  const lbox = (x0, y0, z0, x1, y1, z1, m, parent = grp, drag = 'bridge', edges = true) => {
     const g = new THREE.BoxGeometry(x1 - x0, z1 - z0, y1 - y0); const mesh = new THREE.Mesh(g, M[m]);
-    mesh.position.set((x0 + x1) / 2, (z0 + z1) / 2, CY - (y0 + y1) / 2); if (edges) addEdges(mesh, g); return add(mesh, parent);
+    mesh.position.set((x0 + x1) / 2, (z0 + z1) / 2, CY - (y0 + y1) / 2); if (edges) addEdges(mesh, g); return add(mesh, parent, drag);
   };
   const tx0 = c.testero[0] - c.xc, tx1 = c.testero[1] - c.xc;
   for (const ry of railY) lbox(tx0, ry - 0.32, LV.gruaTesteros[0], tx1, ry + 0.32, LV.gruaTesteros[1], 'carro');
   for (const [a, b] of c.vigas) { const m = new THREE.Mesh(girderGeo(railY[0], railY[1], b - a), M.grua); m.position.x = (a + b) / 2 - c.xc; addEdges(m, m.geometry); add(m); }
   const cx0 = c.carro.x0 - c.xc, cx1 = c.carro.x1 - c.xc;
-  lbox(cx0, ty0, LV.gruaCarro[0], cx1, ty1, LV.gruaCarro[0] + 0.35, 'carro', trolley);
-  lbox(cx0 + 0.35, ty0 + 0.4, LV.gruaCarro[0] + 0.35, cx1 - 0.35, ty1 - 0.9, LV.gruaCarro[1], 'carro', trolley);
+  lbox(cx0, ty0, LV.gruaCarro[0], cx1, ty1, LV.gruaCarro[0] + 0.35, 'carro', trolley, 'trolley');
+  lbox(cx0 + 0.35, ty0 + 0.4, LV.gruaCarro[0] + 0.35, cx1 - 0.35, ty1 - 0.9, LV.gruaCarro[1], 'carro', trolley, 'trolley');
   const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, cx1 - cx0 - 0.5, 20), M.gancho); drum.rotation.z = Math.PI / 2;
-  drum.position.set((cx0 + cx1) / 2, LV.gruaCarro[0] + 0.75, CY - (ty1 - 0.45)); add(drum, trolley);
-  const hookZ = 15.6, hy = (ty0 + ty1) / 2;
-  lbox(-0.35, hy - 0.25, hookZ, 0.35, hy + 0.25, hookZ + 0.7, 'gancho', trolley);
-  const hook = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.05, 8, 18, Math.PI * 1.4), M.gancho); hook.position.set(0, hookZ - 0.22, CY - hy); hook.rotation.z = Math.PI * 0.8; add(hook, trolley);
-  const cable = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-0.15, LV.gruaCarro[0], CY - hy), new THREE.Vector3(-0.15, hookZ + 0.7, CY - hy), new THREE.Vector3(0.15, LV.gruaCarro[0], CY - hy), new THREE.Vector3(0.15, hookZ + 0.7, CY - hy)]), new THREE.LineBasicMaterial({ color: 0x23292e }));
+  drum.position.set((cx0 + cx1) / 2, LV.gruaCarro[0] + 0.75, CY - (ty1 - 0.45)); add(drum, trolley, 'trolley');
+  const hy = (ty0 + ty1) / 2;
+  const hookG = new THREE.Group(); trolley.add(hookG);
+  lbox(-0.35, hy - 0.25, HOOK_Z0, 0.35, hy + 0.25, HOOK_Z0 + 0.7, 'gancho', hookG, 'hook');
+  const hook = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.05, 8, 18, Math.PI * 1.4), M.gancho); hook.position.set(0, HOOK_Z0 - 0.22, CY - hy); hook.rotation.z = Math.PI * 0.8; add(hook, hookG, 'hook');
+  const cable = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-0.15, 0, CY - hy), new THREE.Vector3(-0.15, 0, CY - hy), new THREE.Vector3(0.15, 0, CY - hy), new THREE.Vector3(0.15, 0, CY - hy)]), new THREE.LineBasicMaterial({ color: 0x23292e }));
   cable.raycast = () => {}; trolley.add(cable);
-  cranes[c.id] = { grp, trolley, x: c.xc, y: (ty0 + ty1) / 2, y0: (ty0 + ty1) / 2, x0: c.xc, min: TRAVEL[0], max: TRAVEL[1], ymin: railY[0] + 1.3 + (ty1 - ty0) / 2, ymax: railY[1] - 1.3 - (ty1 - ty0) / 2 };
+  const grip = new THREE.Mesh(gripGeo, gripMat); grip.position.z = CY - hy; grip.userData.proxy = true; add(grip, trolley, 'hook');
+  const k = cranes[c.id] = { grp, trolley, hookG, cable, grip, x: c.xc, y: hy, y0: hy, x0: c.xc, min: TRAVEL[0], max: TRAVEL[1], ymin: railY[0] + 1.3 + (ty1 - ty0) / 2, ymax: railY[1] - 1.3 - (ty1 - ty0) / 2, hz: HOOK_Z0, hz0: HOOK_Z0, hzMin: 0.6, hzMax: +(LV.gruaCarro[0] - 1.25).toFixed(2) };
+  setCraneHook(k, HOOK_Z0);
 }
 const jibs = {};
+function setJibHook(j, hz) {
+  j.hz = clamp(hz, j.hzMin, j.hzMax);
+  j.hookG.position.y = j.hz - j.hzModel;
+  const top = LV.plumaBrazo[0] - 0.45, bot = j.hz + 0.35, a = j.cable.geometry.attributes.position;
+  a.setY(0, top); a.setY(1, bot); a.needsUpdate = true; j.cable.geometry.computeBoundingSphere();
+  j.grip.scale.set(0.6, Math.max(0.05, top - bot), 0.6); j.grip.position.y = (top + bot) / 2;
+}
 for (const p of N.plumas) {
   const pivotY = p.y0;
   const grp = new THREE.Group(); grp.position.copy(V(p.x, pivotY, 0)); G.plumas.add(grp);
   el(p.id, p.nombre, 'Grúas', [['Tipo', 'Pluma giratoria de muro (fachada norte)'], ['Alcance', `${nf(p.y0 - p.y1)} m`], ['Brazo', `${lvl(LV.plumaBrazo[0])} a ${lvl(LV.plumaBrazo[1])}`], ['Ménsula de giro', `${lvl(LV.plumaMensula[0])} a ${lvl(LV.plumaMensula[1])}`], ['Eje de giro', `X ${nf(p.x)} · Y ${nf(p.y0)}`], ['Capacidad', 'no indicada en los DXF']], { color: COL.pluma, src: 'Planta baja · A-0-PRO-SECUNDARIA · corte transversal', sheet: 'lam_corte_trans_B', layer: 'plumas' });
-  const add = mesh => { reg(mesh, p.id); grp.add(mesh); return mesh; };
-  const lb = (x0, y0, z0, x1, y1, z1, m) => { const g = new THREE.BoxGeometry(x1 - x0, z1 - z0, y1 - y0); const mesh = new THREE.Mesh(g, M[m]); mesh.position.set((x0 + x1) / 2, (z0 + z1) / 2, -(y0 + y1) / 2); addEdges(mesh, g); return add(mesh); };
-  lb(-0.2, 0.0, LV.plumaMensula[0], 0.2, 0.75, LV.plumaMensula[1], 'pluma');
+  // arrastre: 'slew' gira el brazo · 'hoist' lleva el polipasto por el brazo · 'hook' sube o baja el gancho
+  const add = (mesh, parent, drag) => { if (drag) mesh.userData.drag = drag; reg(mesh, p.id); parent.add(mesh); return mesh; };
+  const mk = (x0, y0, z0, x1, y1, z1, m) => { const g = new THREE.BoxGeometry(x1 - x0, z1 - z0, y1 - y0); const mesh = new THREE.Mesh(g, M[m]); mesh.position.set((x0 + x1) / 2, (z0 + z1) / 2, -(y0 + y1) / 2); addEdges(mesh, g); return mesh; };
+  add(mk(-0.2, 0.0, LV.plumaMensula[0], 0.2, 0.75, LV.plumaMensula[1], 'pluma'), grp, null);          // ménsula de giro: fija
   const arm = new THREE.Group(); grp.add(arm);
-  const ab = (x0, y0, z0, x1, y1, z1, m) => { const g = new THREE.BoxGeometry(x1 - x0, z1 - z0, y1 - y0); const mesh = new THREE.Mesh(g, M[m]); mesh.position.set((x0 + x1) / 2, (z0 + z1) / 2, -(y0 + y1) / 2); addEdges(mesh, g); reg(mesh, p.id); arm.add(mesh); return mesh; };
   const L = p.y0 - p.y1;
-  ab(-0.12, -L, LV.plumaBrazo[0], 0.12, 0, LV.plumaBrazo[1], 'pluma');
-  const hp = p.polipasto - p.y0;
-  ab(-0.2, hp - 0.25, LV.plumaBrazo[0] - 0.45, 0.2, hp + 0.25, LV.plumaBrazo[0], 'gancho');
-  ab(-0.1, hp - 0.12, LV.plumaBrazo[0] - 2.6, 0.1, hp + 0.12, LV.plumaBrazo[0] - 2.25, 'gancho');
-  const ln = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, LV.plumaBrazo[0] - 0.45, -hp), new THREE.Vector3(0, LV.plumaBrazo[0] - 2.25, -hp)]), new THREE.LineBasicMaterial({ color: 0x23292e })); ln.raycast = () => {}; arm.add(ln);
+  add(mk(-0.12, -L, LV.plumaBrazo[0], 0.12, 0, LV.plumaBrazo[1], 'pluma'), arm, 'slew');
+  const r0 = p.y0 - p.polipasto, hz0 = LV.plumaBrazo[0] - 2.6;
+  const hoistG = new THREE.Group(); hoistG.position.z = r0; arm.add(hoistG);
+  add(mk(-0.2, -0.25, LV.plumaBrazo[0] - 0.45, 0.2, 0.25, LV.plumaBrazo[0], 'gancho'), hoistG, 'hoist');
+  const hookG = new THREE.Group(); hoistG.add(hookG);
+  add(mk(-0.1, -0.12, hz0, 0.1, 0.12, hz0 + 0.35, 'gancho'), hookG, 'hook');
+  const jh = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.03, 6, 14, Math.PI * 1.4), M.gancho); jh.position.y = hz0 - 0.13; jh.rotation.z = Math.PI * 0.8; add(jh, hookG, 'hook');
+  const cable = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, 0)]), new THREE.LineBasicMaterial({ color: 0x23292e }));
+  cable.raycast = () => {}; hoistG.add(cable);
+  const grip = new THREE.Mesh(gripGeo, gripMat); grip.userData.proxy = true; add(grip, hoistG, 'hook');
   // tirante del brazo a la ménsula
   const tg = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, LV.plumaMensula[1], -0.2), new THREE.Vector3(0, LV.plumaBrazo[1], L * 0.55)]);
   const tie = new THREE.Line(tg, new THREE.LineBasicMaterial({ color: 0x8a4a12 })); tie.raycast = () => {}; arm.add(tie);
-  jibs[p.id] = { grp, arm, ang: 0 };
+  const j = jibs[p.id] = { grp, arm, hoistG, hookG, cable, grip, ang: 0, r: r0, r0, rMin: 0.9, rMax: +(L - 0.35).toFixed(2), hz: hz0, hz0, hzModel: hz0, hzMin: 0.6, hzMax: +(LV.plumaBrazo[0] - 1.3).toFixed(2), pivot: grp.position.clone() };
+  setJibHook(j, hz0);
 }
 
 /* ---------- 4.7 Fachadas, pretil y muros divisorios ---------- */
@@ -4577,7 +4667,9 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
 let tween = null;
 const FOV = 38, FOV_FAR = 11;
 function flyTo(pos, target, ms = 700, fov = FOV) {
+  stopInertia();
   if (reduceMotion) { camera.position.copy(pos); controls.target.copy(target); camera.fov = fov; camera.updateProjectionMatrix(); controls.update(); markDirty(); return; }
+  wz.log = 0;                  // descarta zoom de rueda pendiente
   tween = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pos.clone(), t1: target.clone(), f0: camera.fov, f1: fov, start: performance.now(), ms };
 }
 const far = (dir, tgt, dist) => tgt.clone().add(dir.clone().normalize().multiplyScalar(dist));
@@ -4673,31 +4765,46 @@ function select(id, { fly = false } = {}) {
   for (const [k, o] of etags) o.element.classList.toggle('sel', k === id);
   if (id) { paint(id, 's'); renderInspector(); if (fly) focusEl(id); }
   else $('#insp').hidden = true;
-  $('#hint').hidden = !!id;
+  $('#hint').hidden = !!id && !draw.on;
+  stage.classList.toggle('has-insp', !!id);
   syncPanels();
 }
 const tip = $('#tooltip');
 const ray = new THREE.Raycaster();
 const ndc = new THREE.Vector2();
 function visibleChain(o) { for (let x = o; x; x = x.parent) if (!x.visible) return false; return true; }
-function pick(cx, cy) {
+const ENV_IDS = new Set(['FS', 'FN', 'FE', 'FO', 'CUB', 'MI-1', 'MI-2']);
+const idOf = h => (h.object.isInstancedMesh ? h.object.userData.els[h.instanceId] : h.object.userData.el);
+function setRay(cx, cy) {
   const r = renderer.domElement.getBoundingClientRect();
   ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
-  const hits = ray.intersectObjects(pickables, false);
-  for (const h of hits) {
-    if (!visibleChain(h.object) || !passesClip(h.point)) continue;
-    const id = h.object.isInstancedMesh ? h.object.userData.els[h.instanceId] : h.object.userData.el;
-    if (!id) continue;
-    // atraviesa la envolvente translúcida para alcanzar lo que hay dentro
-    if (state.env === 'transp' && ['FS', 'FN', 'FE', 'FO', 'CUB', 'MI-1', 'MI-2'].includes(id) && hits.some(o => o !== h && o.distance > h.distance && visibleChain(o.object) && passesClip(o.point) && !['FS', 'FN', 'FE', 'FO', 'CUB', 'MI-1', 'MI-2'].includes(o.object.isInstancedMesh ? o.object.userData.els[o.instanceId] : o.object.userData.el))) continue;
-    return id;
-  }
-  return null;
+  return ray;
 }
-function tipHtml(id) {
+// Impactos visibles y dentro del corte bajo (cx, cy); con ground también el terreno alrededor de la nave
+function hitsAt(cx, cy, ground_ = false, list = pickables) {
+  setRay(cx, cy);
+  const hits = ray.intersectObjects(list, false).filter(h => visibleChain(h.object) && passesClip(h.point));
+  if (ground_) { THREE.Mesh.prototype.raycast.call(ground, ray, hits); hits.sort((a, b) => a.distance - b.distance); }
+  return hits;
+}
+// Primer impacto útil: con la envolvente translúcida, lo que hay detrás de ella; sin las zonas de agarre si proxies = false
+function firstHit(hits, proxies = true) {
+  let env = null;
+  for (const h of hits) {
+    if (h.object === ground) return h;
+    if (!proxies && h.object.userData.proxy) continue;
+    const id = idOf(h); if (!id) continue;
+    if (state.env === 'transp' && ENV_IDS.has(id)) { if (!env) env = h; continue; }
+    return h;
+  }
+  return env;
+}
+function pick(cx, cy) { const h = firstHit(hitsAt(cx, cy)); return h ? idOf(h) : null; }
+const DRAG_TIP = { bridge: 'Arrastra: mover el puente por el carril', trolley: 'Arrastra: mover el carro y el puente', hook: 'Arrastra arriba o abajo: subir o bajar el gancho', slew: 'Arrastra: girar la pluma', hoist: 'Arrastra: mover el polipasto por el brazo' };
+function tipHtml(id, drag) {
   const e = EL.get(id);
-  return `<b>${esc(e.name)}</b><div class="mono">${esc(e.cat)}${e.short ? ' · ' + esc(e.short) : ''}</div>${e.kv.slice(0, 2).map(([k, v]) => `<div class="small">${esc(k)}: <span class="mono">${esc(v)}</span></div>`).join('')}`;
+  return `<b>${esc(e.name)}</b><div class="mono">${esc(e.cat)}${e.short ? ' · ' + esc(e.short) : ''}</div>${e.kv.slice(0, 2).map(([k, v]) => `<div class="small">${esc(k)}: <span class="mono">${esc(v)}</span></div>`).join('')}${drag ? `<div class="tip-drag">${esc(DRAG_TIP[drag])}</div>` : ''}`;
 }
 function showTip(html, x, y) {
   const r = stage.getBoundingClientRect();
@@ -4713,20 +4820,23 @@ renderer.domElement.addEventListener('pointermove', ev => { if (ev.pointerType !
 function processMove() {
   if (!moveQueued) return;
   const ev = moveQueued; moveQueued = null;
-  if (ev.buttons) { tip.hidden = true; setHover(null); return; }
-  const id = pick(ev.clientX, ev.clientY);
+  if (grab) return;
+  if (ev.buttons || draw.on) { tip.hidden = true; setHover(null); return; }
+  const h = firstHit(hitsAt(ev.clientX, ev.clientY)), id = h ? idOf(h) : null;
   if (!id) { tip.hidden = true; setHover(null); renderer.domElement.style.cursor = ''; return; }
-  setHover(id); renderer.domElement.style.cursor = 'pointer'; showTip(tipHtml(id), ev.clientX, ev.clientY);
+  const drag = h.object.userData.drag || null;
+  setHover(id); renderer.domElement.style.cursor = drag ? 'grab' : 'pointer'; showTip(tipHtml(id, drag), ev.clientX, ev.clientY);
 }
-renderer.domElement.addEventListener('pointerleave', () => { tip.hidden = true; setHover(null); });
+renderer.domElement.addEventListener('pointerleave', () => { if (!grab) { tip.hidden = true; setHover(null); } });
 renderer.domElement.addEventListener('pointerdown', ev => { downAt = ev.button === 0 ? [ev.clientX, ev.clientY] : null; });
 renderer.domElement.addEventListener('pointerup', ev => {
-  if (!downAt || Math.hypot(ev.clientX - downAt[0], ev.clientY - downAt[1]) > 5) { downAt = null; return; }
+  // sin selección al dibujar, al terminar un gesto de dos dedos o si el dedo se movió
+  if (draw.on || (ev.pointerType === 'touch' && touchGesture) || !downAt || Math.hypot(ev.clientX - downAt[0], ev.clientY - downAt[1]) > 5) { downAt = null; return; }
   downAt = null; tip.hidden = true;
   select(pick(ev.clientX, ev.clientY));
 });
-renderer.domElement.addEventListener('dblclick', ev => { const id = pick(ev.clientX, ev.clientY); if (id) select(id, { fly: true }); });
-labelRenderer.domElement.addEventListener('click', ev => { const t = ev.target.closest('[data-el]'); if (t) select(t.dataset.el, { fly: true }); });
+renderer.domElement.addEventListener('dblclick', ev => { if (draw.on) return; const id = pick(ev.clientX, ev.clientY); if (id) select(id, { fly: true }); });
+labelRenderer.domElement.addEventListener('click', ev => { if (draw.on) return; const t = ev.target.closest('[data-el]'); if (t) select(t.dataset.el, { fly: true }); });
 
 const box3 = new THREE.Box3(), tmpM = new THREE.Matrix4(), tmpB = new THREE.Box3();
 function elBox(id) {
@@ -4741,7 +4851,6 @@ function elBox(id) {
   return box3;
 }
 function revealStage() { if (window.innerWidth <= 860) { const r = stage.getBoundingClientRect(); if (r.top < 0 || r.bottom > window.innerHeight) stage.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' }); } }
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 function focusEl(id) {
   revealStage();
   const b = elBox(id); if (b.isEmpty()) return;
@@ -4769,13 +4878,35 @@ function focusEl(id) {
    ===================================================================== */
 const insp = $('#insp');
 const SHEETS = Object.entries(PLANOS).filter(([k]) => k !== 'piso').map(([k, v]) => ({ key: k, ...v }));
-function sliderRows(id, pf = 'i') {
-  if (cranes[id]) {
-    const c = cranes[id];
-    return `<div class="sliders"><label for="${pf}x-${id}">Puente X</label><input type="range" id="${pf}x-${id}" data-crane="${id}" data-k="x" min="${c.min.toFixed(2)}" max="${c.max.toFixed(2)}" step="0.05" value="${c.x.toFixed(2)}"><output>${nf(c.x)}</output>
-      <label for="${pf}y-${id}">Carro Y</label><input type="range" id="${pf}y-${id}" data-crane="${id}" data-k="y" min="${c.ymin.toFixed(2)}" max="${c.ymax.toFixed(2)}" step="0.05" value="${c.y.toFixed(2)}"><output>${nf(c.y)}</output></div>`;
+// Valores de grúas y plumas: x (puente), y (carro), h (gancho) · a (giro), r (polipasto), h (gancho)
+const CVAL = { x: o => o.x, y: o => o.y, h: o => o.hz, a: o => o.ang, r: o => o.r };
+const fmtVal = (k, v) => (k === 'a' ? Math.round(+v) + '°' : k === 'h' ? lvl(+v) : nf(+v));
+function setCraneVal(id, k, v) {
+  const c = cranes[id], j = jibs[id];
+  if (c) {
+    if (k === 'x') { c.x = clamp(v, c.min, c.max); c.grp.position.x = c.x - CX; }
+    else if (k === 'y') { c.y = clamp(v, c.ymin, c.ymax); c.trolley.position.z = -(c.y - c.y0); }
+    else if (k === 'h') setCraneHook(c, v);
+  } else if (j) {
+    if (k === 'a') { j.ang = clamp(v, -90, 90); j.arm.rotation.y = j.ang * Math.PI / 180; }
+    else if (k === 'r') { j.r = clamp(v, j.rMin, j.rMax); j.hoistG.position.z = j.r; }
+    else if (k === 'h') setJibHook(j, v);
   }
-  if (jibs[id]) return `<div class="sliders"><label for="${pf}j-${id}">Giro</label><input type="range" id="${pf}j-${id}" data-jib="${id}" min="-90" max="90" step="1" value="${jibs[id].ang}"><output>${jibs[id].ang}°</output></div>`;
+  markDirty();
+}
+function syncSliders(id, except = null) {
+  const o = cranes[id] || jibs[id]; if (!o) return;
+  $$(`input[data-crane="${id}"], input[data-jib="${id}"]`).forEach(inp => {
+    const v = CVAL[inp.dataset.k](o);
+    if (inp !== except) inp.value = v;
+    if (inp.nextElementSibling) inp.nextElementSibling.textContent = fmtVal(inp.dataset.k, v);
+  });
+}
+function sliderRows(id, pf = 'i') {
+  const row = (attr, k, lab, min, max, step, v) => `<label for="${pf}${k}-${id}">${lab}</label><input type="range" id="${pf}${k}-${id}" ${attr}="${id}" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${v}"><output>${fmtVal(k, v)}</output>`;
+  const c = cranes[id], j = jibs[id];
+  if (c) return `<div class="sliders">${row('data-crane', 'x', 'Puente X', c.min.toFixed(2), c.max.toFixed(2), 0.05, c.x.toFixed(2))}${row('data-crane', 'y', 'Carro Y', c.ymin.toFixed(2), c.ymax.toFixed(2), 0.05, c.y.toFixed(2))}${row('data-crane', 'h', 'Gancho', c.hzMin.toFixed(2), c.hzMax.toFixed(2), 0.05, c.hz.toFixed(2))}</div>`;
+  if (j) return `<div class="sliders">${row('data-jib', 'a', 'Giro', -90, 90, 1, Math.round(j.ang))}${row('data-jib', 'r', 'Polipasto', j.rMin.toFixed(2), j.rMax.toFixed(2), 0.05, j.r.toFixed(2))}${row('data-jib', 'h', 'Gancho', j.hzMin.toFixed(2), j.hzMax.toFixed(2), 0.05, j.hz.toFixed(2))}</div>`;
   return '';
 }
 function renderInspector() {
@@ -4796,16 +4927,9 @@ insp.addEventListener('click', ev => {
 });
 ['pointerdown', 'wheel'].forEach(e => insp.addEventListener(e, ev => ev.stopPropagation()));
 function onSlider(t) {
-  const out = t.nextElementSibling;
-  if (t.dataset.crane) {
-    const c = cranes[t.dataset.crane], v = +t.value;
-    if (t.dataset.k === 'x') { c.x = v; c.grp.position.x = v - CX; } else { c.y = v; c.trolley.position.z = -(v - c.y0); }
-    if (out) out.textContent = nf(v);
-  } else if (t.dataset.jib) {
-    const j = jibs[t.dataset.jib]; j.ang = +t.value; j.arm.rotation.y = j.ang * Math.PI / 180; if (out) out.textContent = j.ang + '°';
-  }
-  $$(`input[data-crane="${t.dataset.crane || '-'}"][data-k="${t.dataset.k}"], input[data-jib="${t.dataset.jib || '-'}"]`).forEach(o => { if (o !== t) { o.value = t.value; if (o.nextElementSibling) o.nextElementSibling.textContent = out ? out.textContent : ''; } });
-  markDirty();
+  const id = t.dataset.crane || t.dataset.jib;
+  setCraneVal(id, t.dataset.k, +t.value);
+  syncSliders(id, t);
 }
 document.addEventListener('input', ev => { if (ev.target.matches('input[data-crane], input[data-jib]')) onSlider(ev.target); });
 
@@ -4874,7 +4998,7 @@ function renderNave() {
       <li><b>Pendiente de cubierta:</b> el corte transversal da ${nf(SLOPE * 100, 1)} % (cubierta ${lvl(LV.cubiertaAlero)} → ${lvl(LV.cubiertaCumbrera)}) y el plano de cubierta rotula «PENDIENTE 2 %». Se modeló según el corte.</li>
       <li><b>Paneles en cubierta:</b> los ${N.cubierta.pv.length} rectángulos de ${nf(N.cubierta.pv[0][2])} × ${nf(N.cubierta.pv[0][3])} m con relleno azul (capa A-0-252) se interpretan como módulos fotovoltaicos, a ≈ 0.25 m sobre la lámina. Cada uno viene dibujado con doble contorno; se cuentan una vez.</li>
       <li><b>Perfiles:</b> los DXF no traen cédula estructural; el W 457 × 191 de columnas y las secciones de armaduras y largueros son medidas del dibujo.</li>
-      <li><b>Grúas y plumas:</b> la capacidad no aparece en los DXF. Las grúas se dibujan en la posición del plano; muévelas desde el inspector o la pestaña Elementos.</li>
+      <li><b>Grúas y plumas:</b> la capacidad no aparece en los DXF. Las grúas se dibujan en la posición del plano; muévelas arrastrándolas en el modelo (el cable sube o baja el gancho), desde el inspector o desde la pestaña Elementos.</li>
       <li><b>Oficinas en mezzanine:</b> muros, puertas y ventanas salen del corte C; la distribución interior de la planta alta no viene en los DXF.</li>
       <li><b>Alturas supuestas:</b> puertas peatonales 2.40 m, marquesinas de cortinas chicas ${lvl(LV.marquesinaChica)}, fondo de canal −0.05 m.</li>
       <li>Coordenadas del modelo: origen en DE/6E, X hacia LE, Y hacia 1E; el sitio está girado ${nf(N.meta.rotacionSitio, 3)}° respecto al norte del levantamiento.</li>
@@ -4892,6 +5016,7 @@ function renderElementos() {
   $('#p-ele').innerHTML = `
   <input type="search" class="filter" id="ele-filter" placeholder="Buscar: columna EE-6E, cortina, FV-12…" value="${esc(state.filter)}" aria-label="Buscar elemento">
   <div class="card"><h3>Mover grúas y plumas</h3>
+    <p class="small muted">También se arrastran en el modelo: el puente corre por el carril, el carro sigue al cursor, el brazo de la pluma gira y el cable sube o baja el gancho. En iPad, mantén presionada la pieza y luego arrastra.</p>
     ${N.gruas.map(c => `<div><p class="small"><b>${esc(c.nombre)}</b></p>${sliderRows(c.id, 'e')}</div>`).join('')}
     ${N.plumas.map(p => `<div><p class="small"><b>${esc(p.nombre)}</b></p>${sliderRows(p.id, 'e')}</div>`).join('')}
     <div class="row"><button type="button" class="btn sm" id="reset-cranes">Volver a la posición del plano</button></div>
@@ -4906,9 +5031,9 @@ function renderPlanos() {
   <div class="note"><p>Origen: <span class="mono">2601_LB_NV_A1_01.dxf</span> (planta baja, estructura, ejes, cubierta; escala 1:150) y <span class="mono">2601_LB_MP_A1_03.dxf</span> (Master plan, cortes 01-02; secciones de la nave a 1:300).</p></div>`;
 }
 function renderCapas() {
-  const cnt = k => [...EL.values()].filter(e => e.layer === k).length;
+  const cnt = k => (k === 'trazos' ? TRZ.length : [...EL.values()].filter(e => e.layer === k).length);
   $('#p-cap').innerHTML = `<div class="layers">${LAYERS.map(([k, t, c]) => `<label><input type="checkbox" data-layer="${k}" ${state.layers[k] ? 'checked' : ''}><span class="sw" style="background:${c}"></span>${esc(t)}<small>${cnt(k) || ''}</small></label>`).join('')}</div>
-  <div class="row"><button type="button" class="btn sm" data-all="1">Mostrar todo</button><button type="button" class="btn sm" data-only="estructura,armaduras,largueros,gruas,plumas,ejes,piso">Solo estructura y grúas</button><button type="button" class="btn sm" data-only="cubierta,fv,domos,fachadas,ejes,piso,rotulos">Solo cubierta</button></div>
+  <div class="row"><button type="button" class="btn sm" data-all="1">Mostrar todo</button><button type="button" class="btn sm" data-only="estructura,armaduras,largueros,gruas,plumas,ejes,piso,trazos">Solo estructura y grúas</button><button type="button" class="btn sm" data-only="cubierta,fv,domos,fachadas,ejes,piso,rotulos,trazos">Solo cubierta</button></div>
   <p class="small muted">«Envolvente» en la barra superior controla la transparencia de fachadas, muros divisorios y lámina de cubierta.</p>`;
 }
 function syncPanels() {
@@ -4933,8 +5058,8 @@ document.querySelector('.panel').addEventListener('click', ev => {
 document.querySelector('.panel').addEventListener('change', ev => { if (ev.target.dataset.layer) { state.layers[ev.target.dataset.layer] = ev.target.checked; applyLayers(); } });
 document.querySelector('.panel').addEventListener('input', ev => { if (ev.target.id === 'ele-filter') { state.filter = ev.target.value; const pos = ev.target.selectionStart; renderElementos(); const i = $('#ele-filter'); i.focus(); i.setSelectionRange(pos, pos); } });
 function resetCranes() {
-  for (const [id, c] of Object.entries(cranes)) { c.x = c.x0; c.y = c.y0; c.grp.position.x = c.x0 - CX; c.trolley.position.z = 0; }
-  for (const j of Object.values(jibs)) { j.ang = 0; j.arm.rotation.y = 0; }
+  for (const [id, c] of Object.entries(cranes)) { setCraneVal(id, 'x', c.x0); setCraneVal(id, 'y', c.y0); setCraneVal(id, 'h', c.hz0); }
+  for (const [id, j] of Object.entries(jibs)) { setCraneVal(id, 'a', 0); setCraneVal(id, 'r', j.r0); setCraneVal(id, 'h', j.hz0); }
   renderElementos(); if (state.sel) renderInspector(); $('#plan').innerHTML = planSVG(); syncPlan(); markDirty();
 }
 document.addEventListener('change', ev => { if (ev.target.matches('input[data-crane], input[data-jib]')) { $('#plan').innerHTML = planSVG(); syncPlan(); } });
@@ -4950,10 +5075,16 @@ function lbFit() { const w = lbView.clientWidth, h = lbView.clientHeight, nw = l
 function lbApply() { lbImg.style.width = Math.round((lbImg.naturalWidth || 3200) * lbZoom) + 'px'; }
 function openSheet(key) {
   const i = SHEETS.findIndex(s => s.key === key); if (i < 0) return;
+  lb.classList.remove('img-mode');
   lbIdx = i; const s = SHEETS[i]; lb.hidden = false; $('#lb-title').textContent = s.title; lbImg.alt = s.title;
   lbImg.onload = () => lbFit(); lbImg.src = s.src; if (lbImg.complete) lbFit(); $('#lb-close').focus();
 }
 function closeSheet() { lb.hidden = true; }
+// Imagen de la vista (con el dibujo): se muestra en el mismo visor; se guarda con clic derecho o manteniéndola presionada
+function openImage(url, title) {
+  lb.classList.add('img-mode'); lb.hidden = false; $('#lb-title').textContent = title; lbImg.alt = title;
+  lbImg.onload = () => lbFit(); lbImg.src = url; if (lbImg.complete) lbFit(); $('#lb-close').focus();
+}
 $('#lb-close').addEventListener('click', closeSheet);
 $('#lb-in').addEventListener('click', () => { lbZoom = Math.min(3, lbZoom * 1.35); lbApply(); });
 $('#lb-out').addEventListener('click', () => { lbZoom = Math.max(0.1, lbZoom / 1.35); lbApply(); });
@@ -4963,15 +5094,15 @@ $('#lb-next').addEventListener('click', () => openSheet(SHEETS[(lbIdx + 1) % SHE
 document.addEventListener('keydown', ev => {
   if (!lb.hidden) {
     if (ev.key === 'Escape') closeSheet();
-    if (ev.key === 'ArrowRight') $('#lb-next').click();
-    if (ev.key === 'ArrowLeft') $('#lb-prev').click();
+    if (ev.key === 'ArrowRight' && !lb.classList.contains('img-mode')) $('#lb-next').click();
+    if (ev.key === 'ArrowLeft' && !lb.classList.contains('img-mode')) $('#lb-prev').click();
     return;
   }
   if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName || '')) return;
-  if (ev.key === 'Escape' && state.sel) select(null);
+  if (ev.key === 'Escape' && state.sel && !draw.on) select(null);
 });
 let drag = null;
-lbView.addEventListener('pointerdown', ev => { if (ev.pointerType === 'touch') return; drag = [ev.clientX, ev.clientY, lbView.scrollLeft, lbView.scrollTop]; lbView.classList.add('drag'); lbView.setPointerCapture(ev.pointerId); });
+lbView.addEventListener('pointerdown', ev => { if (ev.pointerType === 'touch' || ev.button !== 0) return; drag = [ev.clientX, ev.clientY, lbView.scrollLeft, lbView.scrollTop]; lbView.classList.add('drag'); lbView.setPointerCapture(ev.pointerId); });
 lbView.addEventListener('pointermove', ev => { if (!drag) return; lbView.scrollLeft = drag[2] - (ev.clientX - drag[0]); lbView.scrollTop = drag[3] - (ev.clientY - drag[1]); });
 lbView.addEventListener('pointerup', () => { drag = null; lbView.classList.remove('drag'); });
 lbView.addEventListener('wheel', ev => { if (!ev.ctrlKey && !ev.metaKey) return; ev.preventDefault(); lbZoom = Math.max(0.1, Math.min(3, lbZoom * (ev.deltaY < 0 ? 1.15 : 1 / 1.15))); lbApply(); }, { passive: false });
@@ -4982,6 +5113,465 @@ $$('#envmode button').forEach(b => b.addEventListener('click', () => setEnv(b.da
 $$('#cuts button').forEach(b => b.addEventListener('click', () => setCut(b.dataset.cut)));
 $('#clip-z').addEventListener('input', ev => setCut(state.cut === 'all' ? 'gruas' : state.cut, +ev.target.value));
 ['pointerdown', 'wheel'].forEach(e => $('#clipbar').addEventListener(e, ev => ev.stopPropagation()));
+
+/* =====================================================================
+   7b. Zoom propio: rueda, trackpad y pellizco, siempre hacia el punto bajo el cursor
+   ===================================================================== */
+const ZOOM_FAR = 1800;                                  // distancia máxima cámara–objetivo al alejar
+const _zA = new THREE.Vector3(), _zD = new THREE.Vector3(), _zF = new THREE.Vector3(), _zR = new THREE.Vector3(), _zU = new THREE.Vector3();
+// Punto de anclaje bajo (cx, cy): el modelo, el terreno o, si no hay nada, el plano del objetivo. Deja en _zD la dirección del rayo.
+function zoomAnchor(cx, cy) {
+  const h = firstHit(hitsAt(cx, cy, true), false);
+  _zD.copy(ray.ray.direction);
+  if (h) return _zA.copy(h.point);
+  const o = ray.ray.origin;
+  camera.getWorldDirection(_zF);
+  const depth = Math.max(0.5, _zR.copy(controls.target).sub(o).dot(_zF));
+  return _zA.copy(o).addScaledVector(_zD, depth / Math.max(0.05, _zD.dot(_zF)));
+}
+// Homotecia con centro en el ancla: el punto bajo el cursor queda fijo en pantalla. s < 1 acerca, s > 1 aleja.
+function zoomBy(s, cx, cy) {
+  if (!(s > 0) || Math.abs(s - 1) < 1e-6) return;
+  tween = null;
+  const P = zoomAnchor(cx, cy), cam = camera.position, tgt = controls.target;
+  const dist = cam.distanceTo(tgt);
+  if (s > 1) s = Math.min(s, Math.max(1, ZOOM_FAR / Math.max(dist, 1e-3)));
+  if (s < 1 && cam.distanceTo(P) * s < 0.35) {
+    // pegado a una superficie: avanza en línea recta y la atraviesa (muros, cubierta)
+    const step = -Math.log(s) * clamp(dist, 1.5, 8);
+    cam.addScaledVector(_zD, step); tgt.addScaledVector(_zD, step);
+  } else {
+    cam.sub(P).multiplyScalar(s).add(P); tgt.sub(P).multiplyScalar(s).add(P);
+  }
+  // el objetivo nunca queda pegado a la cámara: así girar y desplazar siguen respondiendo
+  if (cam.distanceTo(tgt) < 1.2) { camera.getWorldDirection(_zF); tgt.copy(cam).addScaledVector(_zF, 1.2); }
+  markDirty();
+}
+const wz = { log: 0, x: 0, y: 0 };                      // zoom de rueda pendiente (logaritmo de la escala); se aplica suave en el bucle
+const MAC_TICK = 4.000244140625;                        // Chrome/Safari en Mac: la rueda del mouse llega en múltiplos de este valor
+stage.addEventListener('wheel', ev => {
+  if (ev.target.closest('.insp, .clipbar, .draw-bar')) return;
+  ev.preventDefault();
+  let px = ev.deltaY;
+  if (ev.deltaMode === 1) px *= 33;                     // en líneas (Firefox): 3 líneas ≈ un clic de rueda de 100 px
+  else if (ev.deltaMode === 2) px *= 300;               // en páginas
+  else if (px && Math.abs(px) < 100 && Math.abs(px / MAC_TICK - Math.round(px / MAC_TICK)) < 1e-6) px = Math.sign(px) * Math.min(3, Math.round(Math.abs(px) / MAC_TICK)) * 60;
+  else if (ev.ctrlKey && Math.abs(px) < 50) px *= 6;    // pellizco en trackpad (Chrome, Edge, Firefox): deltas chicos; Ctrl + rueda queda igual
+  if (!px) return;
+  wz.log += clamp(px, -300, 300) * 0.0015; wz.x = ev.clientX; wz.y = ev.clientY;
+  if (reduceMotion) { const l = wz.log; wz.log = 0; zoomBy(Math.exp(l), wz.x, wz.y); }
+}, { passive: false });
+function zoomStep(dt) {
+  if (!wz.log) return;
+  let step = wz.log * (1 - Math.exp(-dt / 70));
+  if (Math.abs(wz.log - step) < 1e-3) step = wz.log;
+  wz.log -= step;
+  zoomBy(Math.exp(step), wz.x, wz.y);
+}
+// Safari en Mac: el pellizco del trackpad llega como gesture*; en iPad se ignora (ahí mandan los dedos)
+let gScale = 1;
+stage.addEventListener('gesturestart', ev => { ev.preventDefault(); gScale = 1; });
+stage.addEventListener('gesturechange', ev => { ev.preventDefault(); if (touchPts.size) return; const s = gScale / (ev.scale || 1); gScale = ev.scale || 1; zoomBy(s, ev.clientX, ev.clientY); });
+stage.addEventListener('gestureend', ev => ev.preventDefault());
+// Dos dedos: el punto bajo los dedos los sigue (desplazar) y su separación acerca o aleja
+const touchPts = new Map();                             // dedos sobre la escena: pointerId -> {x, y}
+let pinch = null, touchGesture = false;
+function pinchBegin() {
+  const [a, b] = touchPts.values();
+  pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, dirty: false };
+  wz.log = 0; tween = null; stopInertia();
+}
+function panPx(dx, dy, P) {
+  if (!dx && !dy) return;
+  camera.getWorldDirection(_zF);
+  const depth = Math.max(0.05, _zR.copy(P).sub(camera.position).dot(_zF));
+  const wpp = 2 * depth * Math.tan(camera.fov * Math.PI / 360) / Math.max(1, renderer.domElement.clientHeight);
+  _zR.setFromMatrixColumn(camera.matrixWorld, 0).multiplyScalar(-dx * wpp);
+  _zU.setFromMatrixColumn(camera.matrixWorld, 1).multiplyScalar(dy * wpp);
+  camera.position.add(_zR).add(_zU); controls.target.add(_zR).add(_zU);
+  markDirty();
+}
+function pinchStep() {
+  if (!pinch || !pinch.dirty || touchPts.size !== 2) return;
+  pinch.dirty = false;
+  const [a, b] = touchPts.values();
+  const d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+  panPx(mx - pinch.mx, my - pinch.my, zoomAnchor(pinch.mx, pinch.my));
+  if (pinch.d > 8 && d > 8) zoomBy(pinch.d / d, mx, my);
+  pinch.d = d; pinch.mx = mx; pinch.my = my;
+}
+function touchDown(ev) {
+  if (ev.isPrimary || !touchPts.size) { touchPts.clear(); touchGesture = false; }
+  touchPts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+  if (touchPts.size >= 2) { touchGesture = true; grabEnd(); }
+  if (touchPts.size === 2) pinchBegin(); else pinch = null;
+}
+function touchMove(ev) { const t = touchPts.get(ev.pointerId); if (!t) return; t.x = ev.clientX; t.y = ev.clientY; if (pinch) pinch.dirty = true; }
+function touchUp(ev) { if (!touchPts.delete(ev.pointerId)) return; if (touchPts.size === 2) pinchBegin(); else pinch = null; }
+
+/* =====================================================================
+   7c. Arrastre de grúas y plumas en el modelo
+   Mouse: se toma y se arrastra. Dedo o lápiz: mantener presionado ~⅓ s y luego arrastrar.
+   ===================================================================== */
+let grab = null, lastGrabClick = { id: null, t: 0 };
+const _gW = new THREE.Vector3(), _gF = new THREE.Vector3(), _gQ = new THREE.Vector3(), _gT = new THREE.Vector3(), _gL = new THREE.Vector3(), _gP = new THREE.Vector3(), _gP2 = new THREE.Vector3();
+const AXX = new THREE.Vector3(1, 0, 0), AXY = new THREE.Vector3(0, 1, 0), AXZ = new THREE.Vector3(0, 0, 1);
+function grabDown(ev) {
+  if (grab || ev.target !== renderer.domElement) return;
+  if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+  if (ev.pointerType === 'touch' && touchPts.size > 1) return;
+  const h = firstHit(hitsAt(ev.clientX, ev.clientY)), drag = h && h.object.userData.drag;
+  if (!drag) return;
+  const id = idOf(h), o = cranes[id] || jibs[id]; if (!o) return;
+  grab = { id, drag, pid: ev.pointerId, mouse: ev.pointerType === 'mouse', sx: ev.clientX, sy: ev.clientY, P: h.point.clone(), on: false, moved: false, timer: 0, v: { x: o.x, y: o.y, h: o.hz, a: o.ang, r: o.r } };
+  if (grab.mouse) {
+    ev.preventDefault(); ev.stopPropagation();                          // OrbitControls no gira
+    try { stage.setPointerCapture(ev.pointerId); } catch (e) { /* sin captura */ }
+    grabOn();
+  } else grab.timer = setTimeout(grabOn, 320);
+}
+function grabOn() {
+  if (!grab) return;
+  grab.on = true; grab.timer = 0; stopInertia();
+  setHover(grab.id); stage.classList.add('grabbing');
+  if (!grab.mouse) { dragTip(grab.sx, grab.sy); if (navigator.vibrate) navigator.vibrate(12); }
+}
+function grabMove(ev) {
+  if (ev.pointerId !== grab.pid) return;
+  if (!grab.on) { if (Math.hypot(ev.clientX - grab.sx, ev.clientY - grab.sy) > 10) grabEnd(); return; }   // se movió antes: era un giro
+  ev.preventDefault(); ev.stopPropagation();
+  if (!grab.moved && Math.hypot(ev.clientX - grab.sx, ev.clientY - grab.sy) < 3) return;
+  grab.moved = true;
+  dragTo(ev.clientX, ev.clientY); dragTip(ev.clientX, ev.clientY);
+}
+function grabUp(ev) {
+  const g = grab;
+  if (!g.mouse) { grabEnd(); return; }                                   // dedo: el evento sigue a OrbitControls para que lo suelte
+  ev.stopPropagation();
+  try { stage.releasePointerCapture(ev.pointerId); } catch (e) { /* sin captura */ }
+  grabEnd();
+  if (!g.moved) {                                                        // clic sin arrastre: seleccionar; doble clic: acercar
+    const now = performance.now(), dbl = lastGrabClick.id === g.id && now - lastGrabClick.t < 400;
+    lastGrabClick = { id: g.id, t: now };
+    select(g.id, { fly: dbl });
+  }
+}
+function grabEnd() {
+  if (!grab) return;
+  clearTimeout(grab.timer);
+  const g = grab; grab = null;
+  stage.classList.remove('grabbing'); tip.hidden = true; setHover(null);
+  if (g.moved) { $('#plan').innerHTML = planSVG(); syncPlan(); }
+}
+// Desplazamiento (m) sobre el eje a que pasa por P, hasta el punto más cercano al rayo del cursor
+function axisDelta(cx, cy, P, a) {
+  setRay(cx, cy);
+  const o = ray.ray.origin, d = ray.ray.direction, w = _gW.copy(o).sub(P), b = d.dot(a), den = 1 - b * b;
+  if (den > 0.06) return (a.dot(w) - b * d.dot(w)) / den;
+  // eje casi alineado con la vista: arrastre vertical en pantalla (arriba = sube o se aleja)
+  camera.getWorldDirection(_gF);
+  const depth = Math.max(0.1, _gW.copy(P).sub(camera.position).dot(_gF));
+  const wpp = 2 * depth * Math.tan(camera.fov * Math.PI / 360) / Math.max(1, renderer.domElement.clientHeight);
+  return (grab.sy - cy) * wpp * (a.y > 0.5 ? 1 : b >= 0 ? 1 : -1);
+}
+function planeAt(cx, cy, y) {                    // cursor sobre el plano horizontal a la altura y; null si la vista es rasante
+  setRay(cx, cy);
+  const d = ray.ray.direction; if (Math.abs(d.y) < 0.2) return null;
+  const t = (y - ray.ray.origin.y) / d.y; if (!(t > 0)) return null;
+  return _gQ.copy(ray.ray.origin).addScaledVector(d, t);
+}
+function screenLen(P, a) {                       // largo en pantalla (px) de un metro sobre el eje a, desde P
+  _gP.copy(P).project(camera); _gP2.copy(P).add(a).project(camera);
+  return Math.hypot((_gP2.x - _gP.x) * renderer.domElement.clientWidth, (_gP2.y - _gP.y) * renderer.domElement.clientHeight) / 2;
+}
+const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
+function dragTo(cx, cy) {
+  const g = grab, v = g.v, c = cranes[g.id], j = jibs[g.id];
+  if (g.drag === 'hook') setCraneVal(g.id, 'h', v.h + axisDelta(cx, cy, g.P, AXY));
+  else if (c && g.drag === 'bridge') setCraneVal(g.id, 'x', v.x + axisDelta(cx, cy, g.P, AXX));
+  else if (c) {                                  // carro: sigue al cursor (el puente por el carril y el carro por el puente)
+    const Q = planeAt(cx, cy, g.P.y);
+    if (Q) { setCraneVal(g.id, 'x', v.x + Q.x - g.P.x); setCraneVal(g.id, 'y', v.y - (Q.z - g.P.z)); }
+    else if (screenLen(g.P, AXX) >= screenLen(g.P, AXZ)) setCraneVal(g.id, 'x', v.x + axisDelta(cx, cy, g.P, AXX));
+    else setCraneVal(g.id, 'y', v.y - axisDelta(cx, cy, g.P, AXZ));
+  } else if (j) {                                // pluma: el brazo gira; el polipasto además corre por el brazo
+    const pv = j.pivot, a0 = Math.atan2(g.P.x - pv.x, g.P.z - pv.z), r0 = Math.max(0.5, Math.hypot(g.P.x - pv.x, g.P.z - pv.z));
+    const Q = planeAt(cx, cy, g.P.y);
+    if (Q) {
+      setCraneVal(g.id, 'a', v.a + angDiff(Math.atan2(Q.x - pv.x, Q.z - pv.z), a0) * 180 / Math.PI);
+      if (g.drag === 'hoist') setCraneVal(g.id, 'r', v.r + Math.hypot(Q.x - pv.x, Q.z - pv.z) - r0);
+    } else {
+      const tan = _gT.set(Math.cos(a0), 0, -Math.sin(a0)), along = _gL.set(Math.sin(a0), 0, Math.cos(a0));
+      if (g.drag === 'hoist' && screenLen(g.P, along) > screenLen(g.P, tan)) setCraneVal(g.id, 'r', v.r + axisDelta(cx, cy, g.P, along));
+      else setCraneVal(g.id, 'a', v.a + axisDelta(cx, cy, g.P, tan) / r0 * 180 / Math.PI);
+    }
+  }
+  syncSliders(g.id);
+}
+function dragTip(x, y) {
+  const g = grab; if (!g) return;
+  const c = cranes[g.id], j = jibs[g.id];
+  const txt = g.drag === 'hook' ? `Gancho ${lvl((c || j).hz)}` : c ? (g.drag === 'bridge' ? `Puente X ${nf(c.x)}` : `Puente X ${nf(c.x)} · carro Y ${nf(c.y)}`) : g.drag === 'hoist' ? `Polipasto ${nf(j.r)} m · giro ${Math.round(j.ang)}°` : `Giro ${Math.round(j.ang)}°`;
+  showTip(`<b>${esc(EL.get(g.id).name)}</b><div class="mono">${esc(txt)}</div>`, x, g.mouse ? y : y - 90);
+}
+
+/* =====================================================================
+   7d. Dibujo a mano alzada sobre el modelo, como en el visor de Villahermosa: los trazos se quedan al girar
+   ===================================================================== */
+const COARSE = window.matchMedia('(pointer: coarse)').matches;
+const TRZ_KEY = 'visor-nave-industrial-trazos3d';
+const draw = { on: false, tool: 'pen', color: '#e0262b', size: 4, finger: false, cur: null, erase: null, u: [], r: [], raf: 0, hint: '', targets: [] };
+const TRZ = (() => {
+  try {
+    const a = JSON.parse(localStorage.getItem(TRZ_KEY) || '[]');
+    return Array.isArray(a) ? a.filter(s => s && typeof s.c === 'string' && /^#[0-9a-f]{6}$/i.test(s.c) && s.r > 0 && s.r < 5 && Array.isArray(s.p) && s.p.length >= 3 && s.p.length % 3 === 0 && s.p.every(Number.isFinite)).slice(-3000) : [];
+  } catch (e) { return []; }
+})();
+function saveTrz() { try { localStorage.setItem(TRZ_KEY, JSON.stringify(TRZ.map(({ id, c, r, p }) => ({ id, c, r, p })))); } catch (e) { /* sin almacenamiento */ } }
+const trzMats = new Map();
+const trzMat = c => { if (!trzMats.has(c)) trzMats.set(c, new THREE.MeshBasicMaterial({ color: c })); return trzMats.get(c); };
+function buildStroke(s) {
+  const g = new THREE.Group(), m = trzMat(s.c), pts = [];
+  for (let i = 0; i + 2 < s.p.length; i += 3) pts.push(new THREE.Vector3(s.p[i], s.p[i + 1], s.p[i + 2]));
+  if (pts.length > 1) g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'centripetal'), Math.min(600, pts.length * 3), s.r, 8, false), m));
+  const sg = new THREE.SphereGeometry(s.r, 10, 8);
+  for (const q of pts.length > 1 ? [pts[0], pts[pts.length - 1]] : pts) { const b = new THREE.Mesh(sg, m); b.position.copy(q); g.add(b); }
+  g.userData.pts = pts; g.traverse(o => { o.raycast = () => {}; }); return g;
+}
+const disposeStroke = o => o.traverse(x => { if (x.geometry) x.geometry.dispose(); });
+for (const s of TRZ) G.trazos.add(s.obj = buildStroke(s));
+function trzChanged() { syncDrawBar(); if (state.tab === 'cap') renderCapas(); markDirty(); }
+function trzAdd(list) { for (const s of list) { if (!s.obj) s.obj = buildStroke(s); TRZ.push(s); G.trazos.add(s.obj); } saveTrz(); trzChanged(); }
+function trzDel(list) { for (const s of list) { const i = TRZ.indexOf(s); if (i >= 0) TRZ.splice(i, 1); G.trazos.remove(s.obj); } saveTrz(); trzChanged(); }
+const _dF = new THREE.Vector3(), _dT = new THREE.Vector3(), _ep = new THREE.Vector3();
+function strokeRay(cx, cy) { setRay(cx, cy); camera.getWorldDirection(_dF); }
+const depthOf = p => _dT.copy(p).sub(camera.position).dot(_dF);
+const atDepth = d => ray.ray.origin.clone().addScaledVector(ray.ray.direction, d / Math.max(0.05, ray.ray.direction.dot(_dF)));
+function strokeRadius(d) { const wpp = 2 * d * Math.tan(camera.fov * Math.PI / 360) / Math.max(1, stage.clientHeight); return clamp((draw.size + 1) * 0.5 * wpp, 0.004, 3); }
+// Punto bajo el cursor: sobre la superficie si sigue a la profundidad del trazo; si salta (borde de una pieza), a la misma profundidad
+function strokeLocate(cx, cy, ref) {
+  strokeRay(cx, cy);
+  const hits = ray.intersectObjects(draw.targets, false).filter(h => passesClip(h.point));
+  THREE.Mesh.prototype.raycast.call(ground, ray, hits); hits.sort((a, b) => a.distance - b.distance);
+  const h = firstHit(hits, false);
+  if (h) { const d = depthOf(h.point); if (ref == null || Math.abs(d - ref) < Math.max(0.08, 0.03 * ref)) return { p: h.point.clone(), d }; }
+  return ref == null ? null : { p: atDepth(ref), d: ref };
+}
+function strokePush(p) {
+  const s = draw.cur;
+  p.addScaledVector(ray.ray.direction, -(s.r + 0.01));                  // un poco hacia la cámara: el trazo queda sobre la superficie
+  const n = s.pts.length;
+  if (n && p.distanceTo(s.pts[n - 1]) < Math.max(1e-4, s.r * 0.3)) return;
+  s.pts.push(p);
+}
+function strokeResolve(s, d) {                                           // primer impacto: fija grosor y profundidad, coloca los puntos pendientes
+  s.ref = d; s.r = strokeRadius(d);
+  const pend = s.pend; s.pend = null;
+  for (const [x, y] of pend) { strokeRay(x, y); strokePush(atDepth(d)); }
+}
+function strokeAdd(cx, cy) {
+  const s = draw.cur, q = strokeLocate(cx, cy, s.ref);
+  if (!q) { s.pend.push([cx, cy]); return; }
+  if (s.pend) { strokeResolve(s, q.d); strokeRay(cx, cy); }
+  s.ref = q.d; strokePush(q.p); strokePreview();
+}
+function strokePreview() {
+  if (draw.raf) return;
+  draw.raf = requestAnimationFrame(() => {
+    draw.raf = 0; const s = draw.cur; if (!s || !s.pts.length) return;
+    if (s.obj) { G.trazos.remove(s.obj); disposeStroke(s.obj); }
+    s.obj = buildStroke({ c: s.c, r: s.r, p: s.pts.flatMap(v => [v.x, v.y, v.z]) }); G.trazos.add(s.obj); markDirty();
+  });
+}
+function strokeStart(ev) {
+  draw.targets = pickables.filter(o => !o.userData.proxy && visibleChain(o));
+  draw.cur = { id: ev.pointerId, c: draw.color, r: 0, ref: null, pts: [], pend: [], last: [ev.clientX, ev.clientY], obj: null };
+  strokeAdd(ev.clientX, ev.clientY);
+}
+function strokeClear(s) {
+  if (draw.raf) { cancelAnimationFrame(draw.raf); draw.raf = 0; }
+  if (s.obj) { G.trazos.remove(s.obj); disposeStroke(s.obj); s.obj = null; }
+}
+function strokeCancel() { const s = draw.cur; if (!s) return; draw.cur = null; strokeClear(s); markDirty(); }
+function simplify(P, tol) {                                              // Douglas–Peucker
+  if (P.length < 3) return P;
+  const keep = new Uint8Array(P.length); keep[0] = keep[P.length - 1] = 1;
+  const st = [[0, P.length - 1]], ab = new THREE.Vector3(), ap = new THREE.Vector3();
+  while (st.length) {
+    const [i0, i1] = st.pop(); let dm = 0, im = -1;
+    ab.subVectors(P[i1], P[i0]); const L2 = ab.lengthSq();
+    for (let i = i0 + 1; i < i1; i++) {
+      ap.subVectors(P[i], P[i0]); const t = L2 ? clamp(ap.dot(ab) / L2, 0, 1) : 0; const dd = ap.addScaledVector(ab, -t).length();
+      if (dd > dm) { dm = dd; im = i; }
+    }
+    if (dm > tol && im > 0) { keep[im] = 1; st.push([i0, im], [im, i1]); }
+  }
+  return P.filter((p, i) => keep[i]);
+}
+function strokeEnd() {
+  const s = draw.cur; if (!s) return;
+  if (s.pend) { camera.getWorldDirection(_dF); strokeResolve(s, Math.max(0.3, _dT.copy(controls.target).sub(camera.position).dot(_dF))); }
+  draw.cur = null; strokeClear(s);
+  if (!s.pts.length) { syncDrawBar(); markDirty(); return; }
+  const pts = simplify(s.pts, s.r * 0.35);
+  const rec = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), c: s.c, r: +s.r.toFixed(4), p: pts.flatMap(v => [+v.x.toFixed(3), +v.y.toFixed(3), +v.z.toFixed(3)]) };
+  trzAdd([rec]); draw.u.push({ add: [rec] }); draw.r.length = 0; syncDrawBar();
+}
+// Borrador: quita los trazos completos que pasan cerca del cursor (en pantalla)
+function eraseAt(cx, cy) {
+  if (!G.trazos.visible) return;
+  const rc = renderer.domElement.getBoundingClientRect(), tol = Math.max(12, draw.size * 3), del = [];
+  const scr = v => { _ep.copy(v).project(camera); return _ep.z > 1 ? null : [rc.left + (_ep.x + 1) / 2 * rc.width, rc.top + (1 - _ep.y) / 2 * rc.height]; };
+  for (const s of TRZ) {
+    const q = s.obj.userData.pts.map(scr); let hit = false;
+    for (let i = 0; i < q.length && !hit; i++) {
+      const a = q[i], b = q[i + 1] || q[i]; if (!a || !b) continue;
+      const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy, t = L2 ? clamp(((cx - a[0]) * dx + (cy - a[1]) * dy) / L2, 0, 1) : 0;
+      hit = Math.hypot(cx - a[0] - t * dx, cy - a[1] - t * dy) <= tol;
+    }
+    if (hit) del.push(s);
+  }
+  if (del.length) { trzDel(del); draw.erase.del.push(...del); }
+}
+function eraseEnd() { const e = draw.erase; if (!e) return; draw.erase = null; if (e.del.length) { draw.u.push({ del: e.del }); draw.r.length = 0; } syncDrawBar(); }
+function armed(b, txt) {                                                  // confirmación en el mismo botón (sin diálogos del navegador)
+  if (b.classList.contains('armed')) { clearTimeout(b._t); b.classList.remove('armed'); b.textContent = b._l; return true; }
+  b._l = b.textContent; b.textContent = txt; b.classList.add('armed');
+  b._t = setTimeout(() => { b.classList.remove('armed'); b.textContent = b._l; syncDrawBar(); }, 3000);
+  return false;
+}
+function drawAct(a, b) {
+  if (a === 'undo' && draw.u.length) { const t = draw.u.pop(); if (t.add) trzDel(t.add); else trzAdd(t.del); draw.r.push(t); }
+  else if (a === 'redo' && draw.r.length) { const t = draw.r.pop(); if (t.add) trzAdd(t.add); else trzDel(t.del); draw.u.push(t); }
+  else if (a === 'clear' && TRZ.length && armed(b, '¿Borrar todo?')) { const all = TRZ.slice(); trzDel(all); draw.u.push({ del: all }); draw.r.length = 0; }
+  else if (a === 'png') openImage(snapshot(), 'Imagen de la vista');
+  else if (a === 'done') endDraw();
+  syncDrawBar();
+}
+function syncDrawBar() {
+  for (const b of $$('#draw-bar [data-dtool]')) b.setAttribute('aria-pressed', String(b.dataset.dtool === draw.tool));
+  for (const b of $$('#draw-bar [data-dcolor]')) b.setAttribute('aria-pressed', String(b.dataset.dcolor === draw.color));
+  for (const b of $$('#draw-bar [data-dsize]')) b.setAttribute('aria-pressed', String(+b.dataset.dsize === draw.size));
+  $('#draw-finger').setAttribute('aria-pressed', String(draw.finger));
+  $('#draw-bar [data-dact="undo"]').disabled = !draw.u.length;
+  $('#draw-bar [data-dact="redo"]').disabled = !draw.r.length;
+  const clr = $('#draw-bar [data-dact="clear"]'); clr.disabled = !TRZ.length && !clr.classList.contains('armed');
+}
+// Imagen de la vista: escena + rótulos + trazos
+function drawLabels(g, k) {
+  const sr = stage.getBoundingClientRect();
+  for (const n of labelRenderer.domElement.children) {
+    if (n.style.display === 'none') continue;
+    const r = n.getBoundingClientRect();
+    if (r.width < 1 || r.right < sr.left || r.left > sr.right || r.bottom < sr.top || r.top > sr.bottom) continue;
+    const s = getComputedStyle(n), x = (r.left - sr.left) * k, y = (r.top - sr.top) * k, w = r.width * k, h = r.height * k;
+    const rad = Math.min(parseFloat(s.borderTopLeftRadius) || 0, r.height / 2) * k, bw = parseFloat(s.borderTopWidth) || 0;
+    g.save(); g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, rad); else g.rect(x, y, w, h);
+    const bg = s.backgroundColor;
+    if (bg && bg !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(bg)) { g.fillStyle = bg; g.fill(); }
+    if (bw) { g.lineWidth = bw * k; g.strokeStyle = s.borderTopColor; g.stroke(); }
+    const lines = n.innerText.split('\n').map(t => t.trim()).filter(Boolean), fs = parseFloat(s.fontSize) * k;
+    g.fillStyle = s.color; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `600 ${fs}px ${s.fontFamily}`;
+    lines.forEach((t, i) => g.fillText(t, x + w / 2, y + h / 2 + (i - (lines.length - 1) / 2) * fs * 1.15));
+    g.restore();
+  }
+}
+function snapshot() {
+  updateLabels(); renderer.render(scene, camera); labelRenderer.render(scene, camera);
+  const src = renderer.domElement, sr = stage.getBoundingClientRect(), k = src.width / Math.max(1, sr.width);
+  const cv = document.createElement('canvas'); cv.width = src.width; cv.height = src.height;
+  const g = cv.getContext('2d');
+  g.fillStyle = cssVar('--scene') || '#e1e6e9'; g.fillRect(0, 0, cv.width, cv.height);
+  g.drawImage(src, 0, 0); drawLabels(g, k);
+  return cv.toDataURL('image/png');
+}
+function startDraw() {
+  if (draw.on) return;
+  grabEnd(); draw.on = true; stage.classList.add('drawing3d');
+  if (!state.layers.trazos) { state.layers.trazos = true; applyLayers(); renderCapas(); }
+  const h = $('#hint'); draw.hint = h.textContent; h.hidden = false;
+  h.textContent = COARSE ? 'Apple Pencil: dibuja · Dedos: girar y zoom · «Dedo»: dibujar con el dedo · Los trazos se quedan al girar'
+    : 'Clic: dibuja · Rueda presionada: girar · Clic der.: mover · Rueda: zoom · Los trazos se quedan al girar';
+  controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.ROTATE, RIGHT: THREE.MOUSE.PAN };
+  tip.hidden = true; setHover(null); renderer.domElement.style.cursor = '';
+  syncDrawBar(); markDirty();
+}
+function endDraw() {
+  if (!draw.on) return;
+  if (draw.cur) strokeEnd();
+  eraseEnd();
+  draw.on = false; stage.classList.remove('drawing3d');
+  const h = $('#hint'); h.textContent = draw.hint; h.hidden = !!state.sel;
+  controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.PAN };
+  syncDrawBar(); markDirty();
+}
+function drawDown(ev) {
+  const touch = ev.pointerType === 'touch';
+  if (touch && !draw.finger) return;                                    // con los dedos se gira y se hace zoom
+  if (touch) {
+    ev.stopPropagation();                                               // en modo «Dedo» OrbitControls no recibe dedos
+    if (touchPts.size > 1) { strokeCancel(); eraseEnd(); return; }      // segundo dedo: zoom y desplazamiento
+  }
+  if (draw.cur || draw.erase) return;
+  if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+  ev.preventDefault(); ev.stopPropagation();
+  try { stage.setPointerCapture(ev.pointerId); } catch (e) { /* sin captura */ }
+  stopInertia();
+  if (draw.tool === 'erase') { draw.erase = { id: ev.pointerId, del: [] }; eraseAt(ev.clientX, ev.clientY); }
+  else strokeStart(ev);
+}
+const coalesced = ev => { const a = ev.getCoalescedEvents ? ev.getCoalescedEvents() : []; return a.length ? a : [ev]; };
+function drawMove(ev) {
+  const e = draw.erase;
+  if (e && ev.pointerId === e.id) { ev.preventDefault(); ev.stopPropagation(); for (const c of coalesced(ev)) eraseAt(c.clientX, c.clientY); return; }
+  const s = draw.cur; if (!s || ev.pointerId !== s.id) return;
+  ev.preventDefault(); ev.stopPropagation();
+  for (const c of coalesced(ev)) {
+    if (!draw.cur) break;
+    if (Math.hypot(c.clientX - s.last[0], c.clientY - s.last[1]) < 2) continue;
+    s.last = [c.clientX, c.clientY]; strokeAdd(c.clientX, c.clientY);
+  }
+}
+function drawUp(ev) {
+  ev.stopPropagation();
+  try { stage.releasePointerCapture(ev.pointerId); } catch (e) { /* sin captura */ }
+  if (draw.erase && ev.pointerId === draw.erase.id) eraseEnd(); else strokeEnd();
+}
+$('#draw-start').addEventListener('click', startDraw);
+$('#draw-bar').addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b || b.disabled) return;
+  if (b.dataset.dtool) draw.tool = b.dataset.dtool;
+  else if (b.dataset.dcolor) { draw.color = b.dataset.dcolor; draw.tool = 'pen'; }
+  else if (b.dataset.dsize) draw.size = +b.dataset.dsize;
+  else if (b.id === 'draw-finger') draw.finger = !draw.finger;
+  else if (b.dataset.dact) { drawAct(b.dataset.dact, b); return; }
+  syncDrawBar();
+});
+document.addEventListener('keydown', ev => {
+  if (!draw.on || !lb.hidden) return;
+  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') { ev.preventDefault(); drawAct(ev.shiftKey ? 'redo' : 'undo'); }
+  else if (ev.key === 'Escape') endDraw();
+});
+
+/* ---------- reparto de eventos de puntero en la escena (fase de captura, antes que OrbitControls) ---------- */
+const UI_SEL = '.draw-bar, .draw-fab, .legend, .insp, .clipbar, .hint, button, summary, a, input, select, label';
+stage.addEventListener('pointerdown', ev => {
+  if (ev.pointerType === 'touch') touchDown(ev);
+  if (ev.target.closest(UI_SEL)) return;
+  if (draw.on) drawDown(ev); else grabDown(ev);
+}, true);
+stage.addEventListener('pointermove', ev => {
+  if (ev.pointerType === 'touch') touchMove(ev);
+  if (draw.cur || draw.erase) drawMove(ev);
+  else if (grab) grabMove(ev);
+}, true);
+function routeUp(ev) {
+  if (ev.pointerType === 'touch') touchUp(ev);
+  if ((draw.cur && ev.pointerId === draw.cur.id) || (draw.erase && ev.pointerId === draw.erase.id)) drawUp(ev);
+  else if (grab && ev.pointerId === grab.pid) { if (ev.type === 'pointercancel') grabEnd(); else grabUp(ev); }
+}
+stage.addEventListener('pointerup', routeUp, true);
+stage.addEventListener('pointercancel', routeUp, true);
 
 /* =====================================================================
    8. Tema, tamaño y bucle de render
@@ -5001,14 +5591,17 @@ function resize() {
 }
 const ro = new ResizeObserver(resize); ro.observe(stage);
 controls.addEventListener('change', markDirty);
+let lastT = 0;
 function loop(now) {
   requestAnimationFrame(loop);
+  const dt = lastT ? Math.min(100, now - lastT) : 16; lastT = now;
   if (tween) {
     const t = Math.min(1, (now - tween.start) / tween.ms), e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
     camera.position.lerpVectors(tween.p0, tween.p1, e); controls.target.lerpVectors(tween.t0, tween.t1, e);
     camera.fov = tween.f0 + (tween.f1 - tween.f0) * e; camera.updateProjectionMatrix();
     if (t >= 1) tween = null; dirty = true;
   }
+  zoomStep(dt); pinchStep();
   processMove();
   if (controls.update()) dirty = true;
   if (dirty) {
@@ -5022,7 +5615,10 @@ function loop(now) {
 
 /* ---------- arranque ---------- */
 applyTheme();
-if (window.matchMedia('(pointer: coarse)').matches) $('#hint').textContent = '1 dedo: girar · 2 dedos: zoom y mover · Toque: seleccionar';
+if (COARSE) $('#hint').textContent = '1 dedo: girar · 2 dedos: zoom y mover · Toque: seleccionar · Mantén presionada una grúa o su cable y arrastra';
+$('#draw-finger').hidden = !(navigator.maxTouchPoints > 0);
+if (COARSE) $('#lb-note').textContent = 'Para guardarla: mantenla presionada y elige guardar o compartir';
+syncDrawBar();
 resize();
 { const [p0, t0] = VIEWS.iso(); camera.position.copy(p0); controls.target.copy(t0); }
 if (stage.clientHeight < 700 || stage.clientWidth < 900) $('#legend').open = false;   // iPad vertical y pantallas medianas: simbología cerrada
@@ -5030,7 +5626,7 @@ renderNave(); renderElementos(); renderPlanos(); renderCapas();
 setEnv('transp'); applyLayers();
 $('#loading').remove();
 requestAnimationFrame(loop);
-window.__visor = { N, EL, state, select, focusEl, setView, setEnv, setCut, openSheet, camera, controls, cranes, jibs, scene, renderer };
+window.__visor = { N, EL, state, select, focusEl, setView, setEnv, setCut, openSheet, camera, controls, cranes, jibs, scene, renderer, zoomBy, setCraneVal, draw, TRZ, startDraw, endDraw, snapshot, pick, hitsAt, firstHit };
 }
 
 </script>
