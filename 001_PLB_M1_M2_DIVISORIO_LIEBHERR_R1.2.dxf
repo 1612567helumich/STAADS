@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461393.960358796
+2461393.988425926
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461393.960358796
+2461393.988425926
   9
 $TDUUPDATE
  40
@@ -553,7 +553,7 @@ $SPLINESEGS
   9
 $HANDSEED
   5
-619
+645
   9
 $SURFTAB1
  70
@@ -937,7 +937,7 @@ $FINGERPRINTGUID
   9
 $VERSIONGUID
   2
-{7596AF17-69F1-422D-A429-79B101746594}
+{88789F17-9AD9-475A-ACDD-92E1D7048209}
   9
 $EXTNAMES
 290
@@ -2841,7 +2841,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-59D
+59E
 330
 9
 100
@@ -2861,7 +2861,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-5AC
+5AD
 330
 9
 100
@@ -2881,7 +2881,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-5BB
+5BC
 330
 9
 100
@@ -2901,7 +2901,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-5CA
+5CB
 330
 9
 100
@@ -2921,7 +2921,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-5D9
+5DA
 330
 9
 100
@@ -2941,7 +2941,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-5E8
+5E9
 330
 9
 100
@@ -2961,7 +2961,7 @@ AcDbBlockTableRecord
   0
 BLOCK_RECORD
   5
-5F7
+5F8
 330
 9
 100
@@ -5247,9 +5247,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-59E
+59F
 330
-59D
+59E
 100
 AcDbEntity
   8
@@ -5273,9 +5273,9 @@ AcDbBlockBegin
   0
 LINE
   5
-5A0
+5A1
 330
-59D
+59E
 100
 AcDbEntity
   8
@@ -5299,9 +5299,9 @@ AcDbLine
   0
 LINE
   5
-5A1
+5A2
 330
-59D
+59E
 100
 AcDbEntity
   8
@@ -5325,9 +5325,9 @@ AcDbLine
   0
 INSERT
   5
-5A2
+5A3
 330
-59D
+59E
 100
 AcDbEntity
   8
@@ -5353,9 +5353,9 @@ _ARCHTICK
   0
 INSERT
   5
-5A4
+5A5
 330
-59D
+59E
 100
 AcDbEntity
   8
@@ -5379,9 +5379,9 @@ _ARCHTICK
   0
 LINE
   5
-5A6
+5A7
 330
-59D
+59E
 100
 AcDbEntity
   8
@@ -5405,9 +5405,9 @@ AcDbLine
   0
 MTEXT
   5
-5A7
+5A8
 330
-59D
+59E
 100
 AcDbEntity
   8
@@ -5433,9 +5433,9 @@ OpenSansCondensed-Light
   0
 POINT
   5
-5A8
+5A9
 330
-59D
+59E
 100
 AcDbEntity
   8
@@ -5451,9 +5451,9 @@ AcDbPoint
   0
 POINT
   5
-5A9
+5AA
 330
-59D
+59E
 100
 AcDbEntity
   8
@@ -5469,9 +5469,9 @@ AcDbPoint
   0
 POINT
   5
-5AA
+5AB
 330
-59D
+59E
 100
 AcDbEntity
   8
@@ -5487,9 +5487,9 @@ AcDbPoint
   0
 ENDBLK
   5
-59F
+5A0
 330
-59D
+59E
 100
 AcDbEntity
   8
@@ -5499,9 +5499,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-5AD
+5AE
 330
-5AC
+5AD
 100
 AcDbEntity
   8
@@ -5525,9 +5525,9 @@ AcDbBlockBegin
   0
 LINE
   5
-5AF
+5B0
 330
-5AC
+5AD
 100
 AcDbEntity
   8
@@ -5551,9 +5551,9 @@ AcDbLine
   0
 LINE
   5
-5B0
+5B1
 330
-5AC
+5AD
 100
 AcDbEntity
   8
@@ -5577,9 +5577,9 @@ AcDbLine
   0
 INSERT
   5
-5B1
+5B2
 330
-5AC
+5AD
 100
 AcDbEntity
   8
@@ -5605,9 +5605,9 @@ _ARCHTICK
   0
 INSERT
   5
-5B3
+5B4
 330
-5AC
+5AD
 100
 AcDbEntity
   8
@@ -5631,9 +5631,9 @@ _ARCHTICK
   0
 LINE
   5
-5B5
+5B6
 330
-5AC
+5AD
 100
 AcDbEntity
   8
@@ -5657,9 +5657,9 @@ AcDbLine
   0
 MTEXT
   5
-5B6
+5B7
 330
-5AC
+5AD
 100
 AcDbEntity
   8
@@ -5685,9 +5685,9 @@ OpenSansCondensed-Light
   0
 POINT
   5
-5B7
+5B8
 330
-5AC
+5AD
 100
 AcDbEntity
   8
@@ -5703,9 +5703,9 @@ AcDbPoint
   0
 POINT
   5
-5B8
+5B9
 330
-5AC
+5AD
 100
 AcDbEntity
   8
@@ -5721,9 +5721,9 @@ AcDbPoint
   0
 POINT
   5
-5B9
+5BA
 330
-5AC
+5AD
 100
 AcDbEntity
   8
@@ -5739,9 +5739,9 @@ AcDbPoint
   0
 ENDBLK
   5
-5AE
+5AF
 330
-5AC
+5AD
 100
 AcDbEntity
   8
@@ -5751,9 +5751,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-5BC
+5BD
 330
-5BB
+5BC
 100
 AcDbEntity
   8
@@ -5777,9 +5777,9 @@ AcDbBlockBegin
   0
 LINE
   5
-5BE
+5BF
 330
-5BB
+5BC
 100
 AcDbEntity
   8
@@ -5803,9 +5803,9 @@ AcDbLine
   0
 LINE
   5
-5BF
+5C0
 330
-5BB
+5BC
 100
 AcDbEntity
   8
@@ -5829,9 +5829,9 @@ AcDbLine
   0
 INSERT
   5
-5C0
+5C1
 330
-5BB
+5BC
 100
 AcDbEntity
   8
@@ -5857,9 +5857,9 @@ _ARCHTICK
   0
 INSERT
   5
-5C2
+5C3
 330
-5BB
+5BC
 100
 AcDbEntity
   8
@@ -5883,9 +5883,9 @@ _ARCHTICK
   0
 LINE
   5
-5C4
+5C5
 330
-5BB
+5BC
 100
 AcDbEntity
   8
@@ -5909,9 +5909,9 @@ AcDbLine
   0
 MTEXT
   5
-5C5
+5C6
 330
-5BB
+5BC
 100
 AcDbEntity
   8
@@ -5937,9 +5937,9 @@ OpenSansCondensed-Light
   0
 POINT
   5
-5C6
+5C7
 330
-5BB
+5BC
 100
 AcDbEntity
   8
@@ -5955,9 +5955,9 @@ AcDbPoint
   0
 POINT
   5
-5C7
+5C8
 330
-5BB
+5BC
 100
 AcDbEntity
   8
@@ -5973,9 +5973,9 @@ AcDbPoint
   0
 POINT
   5
-5C8
+5C9
 330
-5BB
+5BC
 100
 AcDbEntity
   8
@@ -5991,9 +5991,9 @@ AcDbPoint
   0
 ENDBLK
   5
-5BD
+5BE
 330
-5BB
+5BC
 100
 AcDbEntity
   8
@@ -6003,9 +6003,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-5CB
+5CC
 330
-5CA
+5CB
 100
 AcDbEntity
   8
@@ -6029,9 +6029,9 @@ AcDbBlockBegin
   0
 LINE
   5
-5CD
+5CE
 330
-5CA
+5CB
 100
 AcDbEntity
   8
@@ -6055,9 +6055,9 @@ AcDbLine
   0
 LINE
   5
-5CE
+5CF
 330
-5CA
+5CB
 100
 AcDbEntity
   8
@@ -6081,9 +6081,9 @@ AcDbLine
   0
 INSERT
   5
-5CF
+5D0
 330
-5CA
+5CB
 100
 AcDbEntity
   8
@@ -6109,9 +6109,9 @@ _ARCHTICK
   0
 INSERT
   5
-5D1
+5D2
 330
-5CA
+5CB
 100
 AcDbEntity
   8
@@ -6137,9 +6137,9 @@ _ARCHTICK
   0
 LINE
   5
-5D3
+5D4
 330
-5CA
+5CB
 100
 AcDbEntity
   8
@@ -6163,9 +6163,9 @@ AcDbLine
   0
 MTEXT
   5
-5D4
+5D5
 330
-5CA
+5CB
 100
 AcDbEntity
   8
@@ -6193,9 +6193,9 @@ OpenSansCondensed-Light
   0
 POINT
   5
-5D5
+5D6
 330
-5CA
+5CB
 100
 AcDbEntity
   8
@@ -6211,9 +6211,9 @@ AcDbPoint
   0
 POINT
   5
-5D6
+5D7
 330
-5CA
+5CB
 100
 AcDbEntity
   8
@@ -6229,9 +6229,9 @@ AcDbPoint
   0
 POINT
   5
-5D7
+5D8
 330
-5CA
+5CB
 100
 AcDbEntity
   8
@@ -6247,9 +6247,9 @@ AcDbPoint
   0
 ENDBLK
   5
-5CC
+5CD
 330
-5CA
+5CB
 100
 AcDbEntity
   8
@@ -6259,9 +6259,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-5DA
+5DB
 330
-5D9
+5DA
 100
 AcDbEntity
   8
@@ -6285,9 +6285,9 @@ AcDbBlockBegin
   0
 LINE
   5
-5DC
+5DD
 330
-5D9
+5DA
 100
 AcDbEntity
   8
@@ -6311,9 +6311,9 @@ AcDbLine
   0
 LINE
   5
-5DD
+5DE
 330
-5D9
+5DA
 100
 AcDbEntity
   8
@@ -6337,9 +6337,9 @@ AcDbLine
   0
 INSERT
   5
-5DE
+5DF
 330
-5D9
+5DA
 100
 AcDbEntity
   8
@@ -6365,9 +6365,9 @@ _ARCHTICK
   0
 INSERT
   5
-5E0
+5E1
 330
-5D9
+5DA
 100
 AcDbEntity
   8
@@ -6393,9 +6393,9 @@ _ARCHTICK
   0
 LINE
   5
-5E2
+5E3
 330
-5D9
+5DA
 100
 AcDbEntity
   8
@@ -6419,9 +6419,9 @@ AcDbLine
   0
 MTEXT
   5
-5E3
+5E4
 330
-5D9
+5DA
 100
 AcDbEntity
   8
@@ -6449,9 +6449,9 @@ OpenSansCondensed-Light
   0
 POINT
   5
-5E4
+5E5
 330
-5D9
+5DA
 100
 AcDbEntity
   8
@@ -6467,9 +6467,9 @@ AcDbPoint
   0
 POINT
   5
-5E5
+5E6
 330
-5D9
+5DA
 100
 AcDbEntity
   8
@@ -6485,9 +6485,9 @@ AcDbPoint
   0
 POINT
   5
-5E6
+5E7
 330
-5D9
+5DA
 100
 AcDbEntity
   8
@@ -6503,9 +6503,9 @@ AcDbPoint
   0
 ENDBLK
   5
-5DB
+5DC
 330
-5D9
+5DA
 100
 AcDbEntity
   8
@@ -6515,9 +6515,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-5E9
+5EA
 330
-5E8
+5E9
 100
 AcDbEntity
   8
@@ -6541,9 +6541,9 @@ AcDbBlockBegin
   0
 LINE
   5
-5EB
+5EC
 330
-5E8
+5E9
 100
 AcDbEntity
   8
@@ -6567,9 +6567,9 @@ AcDbLine
   0
 LINE
   5
-5EC
+5ED
 330
-5E8
+5E9
 100
 AcDbEntity
   8
@@ -6593,9 +6593,9 @@ AcDbLine
   0
 INSERT
   5
-5ED
+5EE
 330
-5E8
+5E9
 100
 AcDbEntity
   8
@@ -6621,9 +6621,9 @@ _ARCHTICK
   0
 INSERT
   5
-5EF
+5F0
 330
-5E8
+5E9
 100
 AcDbEntity
   8
@@ -6649,9 +6649,9 @@ _ARCHTICK
   0
 LINE
   5
-5F1
+5F2
 330
-5E8
+5E9
 100
 AcDbEntity
   8
@@ -6675,9 +6675,9 @@ AcDbLine
   0
 MTEXT
   5
-5F2
+5F3
 330
-5E8
+5E9
 100
 AcDbEntity
   8
@@ -6705,9 +6705,9 @@ OpenSansCondensed-Light
   0
 POINT
   5
-5F3
+5F4
 330
-5E8
+5E9
 100
 AcDbEntity
   8
@@ -6723,9 +6723,9 @@ AcDbPoint
   0
 POINT
   5
-5F4
+5F5
 330
-5E8
+5E9
 100
 AcDbEntity
   8
@@ -6741,9 +6741,9 @@ AcDbPoint
   0
 POINT
   5
-5F5
+5F6
 330
-5E8
+5E9
 100
 AcDbEntity
   8
@@ -6759,9 +6759,9 @@ AcDbPoint
   0
 ENDBLK
   5
-5EA
+5EB
 330
-5E8
+5E9
 100
 AcDbEntity
   8
@@ -6771,9 +6771,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-5F8
+5F9
 330
-5F7
+5F8
 100
 AcDbEntity
   8
@@ -6797,9 +6797,9 @@ AcDbBlockBegin
   0
 LINE
   5
-5FA
+5FB
 330
-5F7
+5F8
 100
 AcDbEntity
   8
@@ -6823,9 +6823,9 @@ AcDbLine
   0
 LINE
   5
-5FB
+5FC
 330
-5F7
+5F8
 100
 AcDbEntity
   8
@@ -6849,9 +6849,9 @@ AcDbLine
   0
 INSERT
   5
-5FC
+5FD
 330
-5F7
+5F8
 100
 AcDbEntity
   8
@@ -6877,9 +6877,9 @@ _ARCHTICK
   0
 INSERT
   5
-5FE
+5FF
 330
-5F7
+5F8
 100
 AcDbEntity
   8
@@ -6903,9 +6903,9 @@ _ARCHTICK
   0
 LINE
   5
-600
+601
 330
-5F7
+5F8
 100
 AcDbEntity
   8
@@ -6929,9 +6929,9 @@ AcDbLine
   0
 MTEXT
   5
-601
+602
 330
-5F7
+5F8
 100
 AcDbEntity
   8
@@ -6957,9 +6957,9 @@ OpenSansCondensed-Light
   0
 POINT
   5
-602
+603
 330
-5F7
+5F8
 100
 AcDbEntity
   8
@@ -6975,9 +6975,9 @@ AcDbPoint
   0
 POINT
   5
-603
+604
 330
-5F7
+5F8
 100
 AcDbEntity
   8
@@ -6993,9 +6993,9 @@ AcDbPoint
   0
 POINT
   5
-604
+605
 330
-5F7
+5F8
 100
 AcDbEntity
   8
@@ -7011,9 +7011,9 @@ AcDbPoint
   0
 ENDBLK
   5
-5F9
+5FA
 330
-5F7
+5F8
 100
 AcDbEntity
   8
@@ -8491,7 +8491,7 @@ TEXTO
 100
 AcDbText
  10
--0.88
+-0.605
  20
 0.4145
  30
@@ -8500,12 +8500,56 @@ AcDbText
 0.011
   1
 ANCLAS %%C1" hef = 60 cm
+ 72
+2
+ 11
+-0.605
+ 21
+0.4145
+ 31
+0.0
 100
 AcDbText
+ 73
+1
+  0
+TEXT
+  5
+57A
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+-0.605
+ 20
+0.39649999999999996
+ 30
+0.0
+ 40
+0.011
+  1
+ACERO COLD ROLLED SAE 1018
+ 72
+2
+ 11
+-0.605
+ 21
+0.39649999999999996
+ 31
+0.0
+100
+AcDbText
+ 73
+1
   0
 LINE
   5
-57A
+57B
 330
 17
 100
@@ -8529,7 +8573,7 @@ AcDbLine
   0
 SOLID
   5
-57B
+57C
 330
 17
 100
@@ -8565,7 +8609,7 @@ AcDbTrace
   0
 TEXT
   5
-57C
+57D
 330
 17
 100
@@ -8589,7 +8633,7 @@ AcDbText
   0
 TEXT
   5
-57D
+57E
 330
 17
 100
@@ -8613,7 +8657,7 @@ AcDbText
   0
 LINE
   5
-57E
+57F
 330
 17
 100
@@ -8637,7 +8681,7 @@ AcDbLine
   0
 SOLID
   5
-57F
+580
 330
 17
 100
@@ -8673,7 +8717,7 @@ AcDbTrace
   0
 TEXT
   5
-580
+581
 330
 17
 100
@@ -8697,7 +8741,7 @@ AcDbText
   0
 LINE
   5
-581
+582
 330
 17
 100
@@ -8721,7 +8765,7 @@ AcDbLine
   0
 SOLID
   5
-582
+583
 330
 17
 100
@@ -8757,7 +8801,7 @@ AcDbTrace
   0
 TEXT
   5
-583
+584
 330
 17
 100
@@ -8781,7 +8825,7 @@ AcDbText
   0
 LINE
   5
-584
+585
 330
 17
 100
@@ -8805,7 +8849,7 @@ AcDbLine
   0
 SOLID
   5
-585
+586
 330
 17
 100
@@ -8841,7 +8885,7 @@ AcDbTrace
   0
 TEXT
   5
-586
+587
 330
 17
 100
@@ -8865,7 +8909,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-587
+588
 330
 17
 100
@@ -8897,7 +8941,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-588
+589
 330
 17
 100
@@ -8929,7 +8973,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-589
+58A
 330
 17
 100
@@ -8961,7 +9005,7 @@ AcDbPolyline
   0
 LINE
   5
-58A
+58B
 330
 17
 100
@@ -8985,7 +9029,7 @@ AcDbLine
   0
 LINE
   5
-58B
+58C
 330
 17
 100
@@ -9009,38 +9053,6 @@ AcDbLine
   0
 LWPOLYLINE
   5
-58C
-330
-17
-100
-AcDbEntity
-  8
-CARTABONES
-100
-AcDbPolyline
- 90
-4
- 70
-1
- 10
-1.623
- 20
--0.225
- 10
-1.6357
- 20
--0.225
- 10
-1.6357
- 20
--0.127
- 10
-1.623
- 20
--0.127
-  0
-LWPOLYLINE
-  5
 58D
 330
 17
@@ -9055,21 +9067,21 @@ AcDbPolyline
  70
 1
  10
-1.525
+1.623
+ 20
+-0.225
+ 10
+1.6357
+ 20
+-0.225
+ 10
+1.6357
  20
 -0.127
  10
 1.623
  20
 -0.127
- 10
-1.623
- 20
--0.1143
- 10
-1.525
- 20
--0.1143
   0
 LWPOLYLINE
   5
@@ -9087,21 +9099,21 @@ AcDbPolyline
  70
 1
  10
-1.623
+1.525
  20
-0.127
- 10
-1.6357
- 20
-0.127
- 10
-1.6357
- 20
-0.225
+-0.127
  10
 1.623
  20
-0.225
+-0.127
+ 10
+1.623
+ 20
+-0.1143
+ 10
+1.525
+ 20
+-0.1143
   0
 LWPOLYLINE
   5
@@ -9119,21 +9131,21 @@ AcDbPolyline
  70
 1
  10
-1.525
- 20
-0.1143
- 10
-1.623
- 20
-0.1143
- 10
 1.623
  20
 0.127
  10
-1.525
+1.6357
  20
 0.127
+ 10
+1.6357
+ 20
+0.225
+ 10
+1.623
+ 20
+0.225
   0
 LWPOLYLINE
   5
@@ -9151,21 +9163,21 @@ AcDbPolyline
  70
 1
  10
-1.8643
+1.525
  20
--0.225
+0.1143
  10
-1.877
+1.623
  20
--0.225
+0.1143
  10
-1.877
+1.623
  20
--0.127
+0.127
  10
-1.8643
+1.525
  20
--0.127
+0.127
   0
 LWPOLYLINE
   5
@@ -9183,6 +9195,38 @@ AcDbPolyline
  70
 1
  10
+1.8643
+ 20
+-0.225
+ 10
+1.877
+ 20
+-0.225
+ 10
+1.877
+ 20
+-0.127
+ 10
+1.8643
+ 20
+-0.127
+  0
+LWPOLYLINE
+  5
+592
+330
+17
+100
+AcDbEntity
+  8
+CARTABONES
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
 1.877
  20
 -0.127
@@ -9201,7 +9245,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-592
+593
 330
 17
 100
@@ -9233,7 +9277,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-593
+594
 330
 17
 100
@@ -9265,7 +9309,7 @@ AcDbPolyline
   0
 CIRCLE
   5
-594
+595
 330
 17
 100
@@ -9285,7 +9329,7 @@ AcDbCircle
   0
 TEXT
   5
-595
+596
 330
 17
 100
@@ -9309,7 +9353,7 @@ AcDbText
   0
 CIRCLE
   5
-596
+597
 330
 17
 100
@@ -9329,7 +9373,7 @@ AcDbCircle
   0
 TEXT
   5
-597
+598
 330
 17
 100
@@ -9353,7 +9397,7 @@ AcDbText
   0
 CIRCLE
   5
-598
+599
 330
 17
 100
@@ -9373,7 +9417,7 @@ AcDbCircle
   0
 TEXT
   5
-599
+59A
 330
 17
 100
@@ -9397,7 +9441,7 @@ AcDbText
   0
 CIRCLE
   5
-59A
+59B
 330
 17
 100
@@ -9417,7 +9461,7 @@ AcDbCircle
   0
 TEXT
   5
-59B
+59C
 330
 17
 100
@@ -9441,7 +9485,7 @@ AcDbText
   0
 DIMENSION
   5
-59C
+59D
 330
 17
 100
@@ -9495,7 +9539,7 @@ AcDbRotatedDimension
   0
 DIMENSION
   5
-5AB
+5AC
 330
 17
 100
@@ -9549,7 +9593,7 @@ AcDbRotatedDimension
   0
 DIMENSION
   5
-5BA
+5BB
 330
 17
 100
@@ -9603,7 +9647,7 @@ AcDbRotatedDimension
   0
 DIMENSION
   5
-5C9
+5CA
 330
 17
 100
@@ -9657,7 +9701,7 @@ AcDbRotatedDimension
   0
 DIMENSION
   5
-5D8
+5D9
 330
 17
 100
@@ -9711,7 +9755,7 @@ AcDbRotatedDimension
   0
 DIMENSION
   5
-5E7
+5E8
 330
 17
 100
@@ -9765,7 +9809,7 @@ AcDbRotatedDimension
   0
 DIMENSION
   5
-5F6
+5F7
 330
 17
 100
@@ -9819,7 +9863,7 @@ AcDbRotatedDimension
   0
 TEXT
   5
-605
+606
 330
 17
 100
@@ -9843,7 +9887,7 @@ AcDbText
   0
 TEXT
   5
-606
+607
 330
 17
 100
@@ -9867,7 +9911,7 @@ AcDbText
   0
 TEXT
   5
-607
+608
 330
 17
 100
@@ -9891,7 +9935,7 @@ AcDbText
   0
 TEXT
   5
-608
+609
 330
 17
 100
@@ -9915,7 +9959,7 @@ AcDbText
   0
 LINE
   5
-609
+60A
 330
 17
 100
@@ -9939,7 +9983,7 @@ AcDbLine
   0
 SOLID
   5
-60A
+60B
 330
 17
 100
@@ -9975,7 +10019,7 @@ AcDbTrace
   0
 TEXT
   5
-60B
+60C
 330
 17
 100
@@ -9985,7 +10029,7 @@ TEXTO
 100
 AcDbText
  10
-0.9450000000000001
+1.2200000000000002
  20
 0.3395
  30
@@ -9994,12 +10038,56 @@ AcDbText
 0.011
   1
 ANCLAS %%C3/4" hef = 60 cm
+ 72
+2
+ 11
+1.2200000000000002
+ 21
+0.3395
+ 31
+0.0
 100
 AcDbText
+ 73
+1
+  0
+TEXT
+  5
+60D
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+1.2200000000000002
+ 20
+0.3215
+ 30
+0.0
+ 40
+0.011
+  1
+ACERO COLD ROLLED SAE 1018
+ 72
+2
+ 11
+1.2200000000000002
+ 21
+0.3215
+ 31
+0.0
+100
+AcDbText
+ 73
+1
   0
 LINE
   5
-60C
+60E
 330
 17
 100
@@ -10023,7 +10111,7 @@ AcDbLine
   0
 SOLID
   5
-60D
+60F
 330
 17
 100
@@ -10059,7 +10147,7 @@ AcDbTrace
   0
 TEXT
   5
-60E
+610
 330
 17
 100
@@ -10083,7 +10171,7 @@ AcDbText
   0
 TEXT
   5
-60F
+611
 330
 17
 100
@@ -10107,7 +10195,7 @@ AcDbText
   0
 LINE
   5
-610
+612
 330
 17
 100
@@ -10131,7 +10219,7 @@ AcDbLine
   0
 SOLID
   5
-611
+613
 330
 17
 100
@@ -10167,7 +10255,7 @@ AcDbTrace
   0
 TEXT
   5
-612
+614
 330
 17
 100
@@ -10191,7 +10279,7 @@ AcDbText
   0
 LINE
   5
-613
+615
 330
 17
 100
@@ -10215,7 +10303,7 @@ AcDbLine
   0
 SOLID
   5
-614
+616
 330
 17
 100
@@ -10251,7 +10339,7 @@ AcDbTrace
   0
 TEXT
   5
-615
+617
 330
 17
 100
@@ -10275,7 +10363,7 @@ AcDbText
   0
 LINE
   5
-616
+618
 330
 17
 100
@@ -10299,7 +10387,7 @@ AcDbLine
   0
 SOLID
   5
-617
+619
 330
 17
 100
@@ -10335,7 +10423,7 @@ AcDbTrace
   0
 TEXT
   5
-618
+61A
 330
 17
 100
@@ -10354,6 +10442,1014 @@ AcDbText
 0.011
   1
 COLUMNA HSS 10x10x1/4
+100
+AcDbText
+  0
+TEXT
+  5
+61B
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+-0.91
+ 20
+-0.57
+ 30
+0.0
+ 40
+0.014
+  1
+%%UNOTAS
+100
+AcDbText
+  0
+TEXT
+  5
+61C
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+-0.91
+ 20
+-0.6
+ 30
+0.0
+ 40
+0.011
+  1
+1.
+100
+AcDbText
+  0
+TEXT
+  5
+61D
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+-0.88
+ 20
+-0.6
+ 30
+0.0
+ 40
+0.011
+  1
+ANCLAS DE ACERO COLD ROLLED SAE 1018 (REDONDO ESTIRADO EN FRIO), CALCULADAS CON fu = 4,480 kg/cm2.
+100
+AcDbText
+  0
+TEXT
+  5
+61E
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+-0.88
+ 20
+-0.619
+ 30
+0.0
+ 40
+0.011
+  1
+PEDIR AL PROVEEDOR CERTIFICADO DE CALIDAD DEL ACERO QUE GARANTICE ESTE VALOR.
+100
+AcDbText
+  0
+TEXT
+  5
+61F
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+-0.91
+ 20
+-0.646
+ 30
+0.0
+ 40
+0.011
+  1
+2.
+100
+AcDbText
+  0
+TEXT
+  5
+620
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+-0.88
+ 20
+-0.646
+ 30
+0.0
+ 40
+0.011
+  1
+LA PLACA BASE Y SUS ANCLAS EXIGEN UN DADO DE CONCRETO CON LAS DIMENSIONES MINIMAS SIGUIENTES PARA
+100
+AcDbText
+  0
+TEXT
+  5
+621
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+-0.88
+ 20
+-0.665
+ 30
+0.0
+ 40
+0.011
+  1
+TRABAJAR ADECUADAMENTE. EL APLASTAMIENTO, EL CONO DE RUPTURA, LA EXTRACCION Y EL DESPRENDIMIENTO
+100
+AcDbText
+  0
+TEXT
+  5
+622
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+-0.88
+ 20
+-0.684
+ 30
+0.0
+ 40
+0.011
+  1
+LATERAL DE LAS ANCLAS SE REVISARON CON ESTE DADO:
+100
+AcDbText
+  0
+TEXT
+  5
+623
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+-0.88
+ 20
+-0.7030000000000001
+ 30
+0.0
+ 40
+0.011
+  1
+-
+100
+AcDbText
+  0
+TEXT
+  5
+624
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+-0.86
+ 20
+-0.7030000000000001
+ 30
+0.0
+ 40
+0.011
+  1
+M1 (PB1-M1 Y PB2-M1): DADO 70 x 70 cm MINIMO, f'c = 250 kg/cm2, 12 VAR #8 VERTICALES (4 POR CARA).
+100
+AcDbText
+  0
+TEXT
+  5
+625
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+-0.88
+ 20
+-0.7220000000000001
+ 30
+0.0
+ 40
+0.011
+  1
+-
+100
+AcDbText
+  0
+TEXT
+  5
+626
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+-0.86
+ 20
+-0.7220000000000001
+ 30
+0.0
+ 40
+0.011
+  1
+M2 (PB1-M2 Y PB2-M2): DADO 55 x 55 cm MINIMO, f'c = 250 kg/cm2, 8 VAR #8 VERTICALES (3 POR CARA).
+100
+AcDbText
+  0
+TEXT
+  5
+627
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+-0.88
+ 20
+-0.7410000000000001
+ 30
+0.0
+ 40
+0.011
+  1
+-
+100
+AcDbText
+  0
+TEXT
+  5
+628
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+-0.86
+ 20
+-0.7410000000000001
+ 30
+0.0
+ 40
+0.011
+  1
+PLACA CENTRADA EN EL DADO. DISTANCIA MINIMA DEL EJE DE LAS ANCLAS AL BORDE DEL DADO: 10 cm EN M1 Y
+100
+AcDbText
+  0
+TEXT
+  5
+629
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+-0.86
+ 20
+-0.7600000000000001
+ 30
+0.0
+ 40
+0.011
+  1
+9 cm EN M2.
+100
+AcDbText
+  0
+TEXT
+  5
+62A
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+-0.88
+ 20
+-0.7790000000000001
+ 30
+0.0
+ 40
+0.011
+  1
+-
+100
+AcDbText
+  0
+TEXT
+  5
+62B
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+-0.86
+ 20
+-0.7790000000000001
+ 30
+0.0
+ 40
+0.011
+  1
+ALTURA DEL DADO SUFICIENTE PARA ALOJAR LA LONGITUD EMBEBIDA DE LAS ANCLAS (hef = 60 cm) MAS EL
+100
+AcDbText
+  0
+TEXT
+  5
+62C
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+-0.86
+ 20
+-0.7980000000000002
+ 30
+0.0
+ 40
+0.011
+  1
+RECUBRIMIENTO.
+100
+AcDbText
+  0
+TEXT
+  5
+62D
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+-0.88
+ 20
+-0.8170000000000002
+ 30
+0.0
+ 40
+0.011
+  1
+-
+100
+AcDbText
+  0
+TEXT
+  5
+62E
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+-0.86
+ 20
+-0.8170000000000002
+ 30
+0.0
+ 40
+0.011
+  1
+LAS VARILLAS VERTICALES DEL DADO SE CONSIDERARON COMO REFUERZO QUE TOMA LA TENSION DE LAS ANCLAS:
+100
+AcDbText
+  0
+TEXT
+  5
+62F
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+-0.86
+ 20
+-0.8360000000000002
+ 30
+0.0
+ 40
+0.011
+  1
+DEBEN DESARROLLAR SU LONGITUD DE ANCLAJE A AMBOS LADOS DEL CONO DE RUPTURA (HACIA EL LECHO SUPERIOR
+100
+AcDbText
+  0
+TEXT
+  5
+630
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+-0.86
+ 20
+-0.8550000000000002
+ 30
+0.0
+ 40
+0.011
+  1
+DEL DADO Y HACIA LA ZAPATA).
+100
+AcDbText
+  0
+TEXT
+  5
+631
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+-0.88
+ 20
+-0.8740000000000002
+ 30
+0.0
+ 40
+0.011
+  1
+-
+100
+AcDbText
+  0
+TEXT
+  5
+632
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+-0.86
+ 20
+-0.8740000000000002
+ 30
+0.0
+ 40
+0.011
+  1
+SI EL DADO NO CUMPLE ESTOS MINIMOS, LA PLACA BASE Y SUS ANCLAS DEBEN REVISARSE DE NUEVO.
+100
+AcDbText
+  0
+TEXT
+  5
+633
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+-0.88
+ 20
+-0.8930000000000002
+ 30
+0.0
+ 40
+0.011
+  1
+-
+100
+AcDbText
+  0
+TEXT
+  5
+634
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+-0.86
+ 20
+-0.8930000000000002
+ 30
+0.0
+ 40
+0.011
+  1
+EL DETALLADO DEL DADO (ESTRIBOS, TRASLAPES Y LIGA CON LA ZAPATA) NO ES PARTE DE ESTE ALCANCE; LO
+100
+AcDbText
+  0
+TEXT
+  5
+635
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+-0.86
+ 20
+-0.9120000000000003
+ 30
+0.0
+ 40
+0.011
+  1
+DEFINE EL RESPONSABLE DE LA CIMENTACION RESPETANDO ESTOS MINIMOS.
+100
+AcDbText
+  0
+TEXT
+  5
+636
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+1.02
+ 20
+-0.6
+ 30
+0.0
+ 40
+0.011
+  1
+3.
+100
+AcDbText
+  0
+TEXT
+  5
+637
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+1.05
+ 20
+-0.6
+ 30
+0.0
+ 40
+0.011
+  1
+GROUT BAJO LA PLACA BASE: LA COMPRESION DE LA COLUMNA PASA AL DADO A TRAVES DEL GROUT, POR LO QUE LA
+100
+AcDbText
+  0
+TEXT
+  5
+638
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+1.05
+ 20
+-0.619
+ 30
+0.0
+ 40
+0.011
+  1
+PLACA SOLO TRABAJA COMO SE CALCULO SI EL GROUT CUMPLE CON LO SIGUIENTE:
+100
+AcDbText
+  0
+TEXT
+  5
+639
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+1.05
+ 20
+-0.638
+ 30
+0.0
+ 40
+0.011
+  1
+-
+100
+AcDbText
+  0
+TEXT
+  5
+63A
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+1.07
+ 20
+-0.638
+ 30
+0.0
+ 40
+0.011
+  1
+GROUT CEMENTICIO, NO METALICO Y SIN CONTRACCION, CON f'c MINIMO DE 500 kg/cm2 (AL MENOS EL DOBLE
+100
+AcDbText
+  0
+TEXT
+  5
+63B
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+1.07
+ 20
+-0.657
+ 30
+0.0
+ 40
+0.011
+  1
+DEL f'c DEL DADO).
+100
+AcDbText
+  0
+TEXT
+  5
+63C
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+1.05
+ 20
+-0.676
+ 30
+0.0
+ 40
+0.011
+  1
+-
+100
+AcDbText
+  0
+TEXT
+  5
+63D
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+1.07
+ 20
+-0.676
+ 30
+0.0
+ 40
+0.011
+  1
+ESPESOR DE 2.5 A 5 cm ENTRE EL DADO Y LA PLACA.
+100
+AcDbText
+  0
+TEXT
+  5
+63E
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+1.05
+ 20
+-0.6950000000000001
+ 30
+0.0
+ 40
+0.011
+  1
+-
+100
+AcDbText
+  0
+TEXT
+  5
+63F
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+1.07
+ 20
+-0.6950000000000001
+ 30
+0.0
+ 40
+0.011
+  1
+SUPERFICIE DEL DADO PICADA, LIMPIA Y SATURADA ANTES DE COLAR; PREPARAR Y CURAR SEGUN EL FABRICANTE.
+100
+AcDbText
+  0
+TEXT
+  5
+640
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+1.05
+ 20
+-0.7140000000000001
+ 30
+0.0
+ 40
+0.011
+  1
+-
+100
+AcDbText
+  0
+TEXT
+  5
+641
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+1.07
+ 20
+-0.7140000000000001
+ 30
+0.0
+ 40
+0.011
+  1
+COLOCARLO DESDE UN SOLO LADO HASTA QUE SALGA POR EL LADO OPUESTO, PARA LLENAR POR COMPLETO EL
+100
+AcDbText
+  0
+TEXT
+  5
+642
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+1.07
+ 20
+-0.7330000000000001
+ 30
+0.0
+ 40
+0.011
+  1
+ESPACIO BAJO LA PLACA, SIN HUECOS NI AIRE ATRAPADO (CONTACTO TOTAL CON LA PLACA).
+100
+AcDbText
+  0
+TEXT
+  5
+643
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+1.05
+ 20
+-0.7520000000000001
+ 30
+0.0
+ 40
+0.011
+  1
+-
+100
+AcDbText
+  0
+TEXT
+  5
+644
+330
+17
+100
+AcDbEntity
+  8
+TEXTO
+100
+AcDbText
+ 10
+1.07
+ 20
+-0.7520000000000001
+ 30
+0.0
+ 40
+0.011
+  1
+NO CARGAR LA COLUMNA HASTA QUE EL GROUT ALCANCE LA RESISTENCIA ESPECIFICADA.
 100
 AcDbText
   0
@@ -18919,7 +20015,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-18T23:02:55.795085+00:00
+1.4.5 @ 2026-12-18T23:43:20.622286+00:00
   0
 DICTIONARY
   5
