@@ -348,7 +348,7 @@ ul.notes{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;f
         <ul id="legend-list"></ul>
       </details>
       <div class="clipbar" id="clipbar" hidden><span>Corte N+</span><input type="range" id="clip-z" min="0.5" max="26" step="0.1" value="21.3" aria-label="Altura del corte horizontal"><output id="clip-out">21.30</output></div>
-      <div class="hint" id="hint">Arrastra: girar sobre el centro de la vista · Clic der.: mover · Rueda: zoom al cursor · Shift + rueda: a los lados · Clic: seleccionar · Grúas y plumas: arrástralas (el cable sube o baja el gancho)</div>
+      <div class="hint" id="hint">Arrastra: girar · Rueda presionada o clic der.: mover · Rueda: zoom al cursor · Clic en una pieza: ir a ella · Grúas y plumas: arrástralas (el cable sube o baja el gancho)</div>
       <div class="draw-fab" id="draw-fab"><button type="button" class="btn acc" id="draw-start" title="Dibujar sobre el modelo: los trazos se quedan pegados al girar (Apple Pencil o mouse; con los dedos giras)">✎ Dibujar</button></div>
       <div class="draw-bar" id="draw-bar" role="toolbar" aria-label="Dibujo">
         <button type="button" class="btn sm" data-dtool="pen" aria-pressed="true">Lápiz</button>
@@ -4326,11 +4326,15 @@ stage.appendChild(labelRenderer.domElement);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 900);
 const controls = new OrbitControls(camera, renderer.domElement);
+// Navegación como el visor de Villahermosa: OrbitControls con inercia gira (botón izquierdo) y desplaza (rueda presionada
+// o botón derecho) alrededor del objetivo; la rueda acerca hacia el cursor (7b) y el clic en una pieza lleva la vista a ella.
 controls.enableDamping = true; controls.dampingFactor = 0.09; controls.screenSpacePanning = true;
-// El zoom (rueda, trackpad y pellizco) lo hace el visor, ver 7b: el de OrbitControls r160 salta al tope con
-// devicePixelRatio < 1 (navegador al 90 %), casi no responde a la rueda por líneas (Firefox) y se atora cerca del objetivo.
+// La rueda la maneja 7b con la misma cuenta que OrbitControls r160 con zoomToCursor, sin su salto al tope con
+// devicePixelRatio < 1 (navegador al 90 %) ni su rueda casi muerta en líneas (Firefox).
 controls.enableZoom = false; controls.minDistance = 0.05; controls.maxDistance = 5000;
-controls.mouseButtons = { LEFT: -1, MIDDLE: -1, RIGHT: -1 };        // mouse y lápiz: los maneja el visor (7b)
+const MB_STD = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.PAN };
+const MB_DRAW = { LEFT: -1, MIDDLE: THREE.MOUSE.ROTATE, RIGHT: THREE.MOUSE.PAN };   // al dibujar, el botón izquierdo es el lápiz
+controls.mouseButtons = { ...MB_STD };
 controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: -1 };       // dos dedos: zoom y desplazamiento propios (7b)
 // Detiene la inercia del último giro (amortiguación) sin mover la cámara: al volar a una vista, tomar una grúa o dibujar
 const _iP = new THREE.Vector3(), _iT = new THREE.Vector3();
@@ -5652,7 +5656,6 @@ const FOV = 38, FOV_FAR = 11;
 function flyTo(pos, target, ms = 700, fov = FOV) {
   stopInertia();
   if (reduceMotion) { camera.position.copy(pos); controls.target.copy(target); camera.fov = fov; camera.updateProjectionMatrix(); controls.update(); markDirty(); return; }
-  wz.log = 0;                  // descarta zoom de rueda pendiente
   tween = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pos.clone(), t1: target.clone(), f0: camera.fov, f1: fov, start: performance.now(), ms };
 }
 const far = (dir, tgt, dist) => tgt.clone().add(dir.clone().normalize().multiplyScalar(dist));
@@ -5742,11 +5745,11 @@ function setHover(id) {
   hovered = id;
   if (id && id !== state.sel) paint(id, 'h');
 }
-function select(id, { fly = false } = {}) {
+function select(id, { fly = false, at = null } = {}) {
   if (state.sel && state.sel !== id) paint(state.sel, null);
   state.sel = id;
   for (const [k, o] of etags) o.element.classList.toggle('sel', k === id);
-  if (id) { paint(id, 's'); renderInspector(); if (fly) focusEl(id); }
+  if (id) { paint(id, 's'); renderInspector(); if (fly) focusEl(id, at); }
   else $('#insp').hidden = true;
   $('#hint').hidden = !!id && !draw.on;
   stage.classList.toggle('has-insp', !!id);
@@ -5816,9 +5819,10 @@ renderer.domElement.addEventListener('pointerup', ev => {
   // sin selección al dibujar, al terminar un gesto de dos dedos o si el dedo se movió
   if (draw.on || (ev.pointerType === 'touch' && touchGesture) || !downAt || Math.hypot(ev.clientX - downAt[0], ev.clientY - downAt[1]) > 5) { downAt = null; return; }
   downAt = null; tip.hidden = true;
-  select(pick(ev.clientX, ev.clientY));
+  // como en el visor de Villahermosa: el clic en una pieza la selecciona y lleva la vista a ella
+  const h = firstHit(hitsAt(ev.clientX, ev.clientY)), id = h ? idOf(h) : null;
+  select(id, { fly: !!id, at: h ? h.point : null });
 });
-renderer.domElement.addEventListener('dblclick', ev => { if (draw.on) return; const id = pick(ev.clientX, ev.clientY); if (id) select(id, { fly: true }); });
 labelRenderer.domElement.addEventListener('click', ev => { if (draw.on) return; const t = ev.target.closest('[data-el]'); if (t) select(t.dataset.el, { fly: true }); });
 
 const box3 = new THREE.Box3(), tmpM = new THREE.Matrix4(), tmpB = new THREE.Box3();
@@ -5834,10 +5838,13 @@ function elBox(id) {
   return box3;
 }
 function revealStage() { if (window.innerWidth <= 860) { const r = stage.getBoundingClientRect(); if (r.top < 0 || r.bottom > window.innerHeight) stage.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' }); } }
-function focusEl(id) {
+// Lleva la vista a la pieza: la centra y la encuadra, y después la vista gira alrededor de ella. Si la pieza es muy grande
+// (muro, cubierta, trabe carril…) y se dio el punto clicado, la vista se acerca a ese punto en lugar de alejarse para verla entera.
+function focusEl(id, at = null) {
   revealStage();
   const b = elBox(id); if (b.isEmpty()) return;
-  const c = b.getCenter(new THREE.Vector3()), r = Math.max(3.5, b.getSize(new THREE.Vector3()).length() * 0.62);
+  const diag = b.getSize(new THREE.Vector3()).length(), big = !!at && diag > 30;
+  const c = big ? at.clone() : b.getCenter(new THREE.Vector3()), r = big ? 9 : Math.max(1.5, diag * 0.62);
   // elementos interiores bajo las armaduras: la cámara se queda dentro de la nave para no verlos a través de la cubierta
   const inner = b.max.y < 21.5 && Math.abs(c.x) < HX - 2 && Math.abs(c.z) < HZ - 2;
   const fov = inner ? 50 : FOV;
@@ -6125,11 +6132,14 @@ $('#clip-z').addEventListener('input', ev => setCut(state.cut === 'all' ? 'gruas
 ['pointerdown', 'wheel'].forEach(e => $('#clipbar').addEventListener(e, ev => ev.stopPropagation()));
 
 /* =====================================================================
-   7b. Zoom propio: rueda, trackpad y pellizco, siempre hacia el punto bajo el cursor
+   7b. Navegación como el visor de Villahermosa
+   Arrastrar: girar alrededor del objetivo (OrbitControls, con inercia) · rueda presionada o clic der.: desplazar ·
+   rueda: cada clic acerca o aleja 5 % de la distancia al objetivo sobre el rayo del cursor, y el objetivo queda
+   enfrente de la cámara (la cuenta de OrbitControls r160 con zoomToCursor) · dos dedos: zoom y desplazamiento
    ===================================================================== */
 const ZOOM_FAR = 1800;                                  // distancia máxima cámara–objetivo al alejar
 const _zA = new THREE.Vector3(), _zD = new THREE.Vector3(), _zF = new THREE.Vector3(), _zR = new THREE.Vector3(), _zU = new THREE.Vector3();
-// Punto de anclaje bajo (cx, cy): el modelo, el terreno o, si no hay nada, el plano del objetivo. Deja en _zD la dirección del rayo.
+// Punto bajo (cx, cy): el modelo, el terreno o, si no hay nada, el plano del objetivo (para desplazar con los dedos o a los lados)
 function zoomAnchor(cx, cy) {
   const h = firstHit(hitsAt(cx, cy, true), false);
   _zD.copy(ray.ray.direction);
@@ -6139,53 +6149,34 @@ function zoomAnchor(cx, cy) {
   const depth = Math.max(0.5, _zR.copy(controls.target).sub(o).dot(_zF));
   return _zA.copy(o).addScaledVector(_zD, depth / Math.max(0.05, _zD.dot(_zF)));
 }
-// Homotecia con centro en P: ese punto queda fijo en pantalla. s < 1 acerca, s > 1 aleja. Devuelve true si atravesó una superficie.
-function zoomAt(s, P, D) {
-  if (!(s > 0) || Math.abs(s - 1) < 1e-6) return false;
+// Acerca (s < 1) o aleja (s > 1) la distancia al objetivo moviendo la cámara sobre el rayo del cursor; el objetivo queda enfrente
+function zoomBy(s, cx, cy) {
+  if (!(s > 0) || Math.abs(s - 1) < 1e-9) return;
   tween = null;
-  const cam = camera.position, tgt = controls.target, dist = cam.distanceTo(tgt);
-  let through = false;
-  if (s > 1) s = Math.min(s, Math.max(1, ZOOM_FAR / Math.max(dist, 1e-3)));
-  if (s < 1 && cam.distanceTo(P) * s < 0.35) {
-    // pegado a una superficie: avanza en línea recta y la atraviesa (muros, cubierta)
-    const step = -Math.log(s) * clamp(dist, 1.5, 8);
-    cam.addScaledVector(D, step); tgt.addScaledVector(D, step); through = true;
-  } else {
-    cam.sub(P).multiplyScalar(s).add(P); tgt.sub(P).multiplyScalar(s).add(P);
-  }
-  // el objetivo nunca queda pegado a la cámara: así girar y desplazar siguen respondiendo
-  if (cam.distanceTo(tgt) < 1.2) { camera.getWorldDirection(_zF); tgt.copy(cam).addScaledVector(_zF, 1.2); }
+  camera.updateMatrixWorld();
+  const r = renderer.domElement.getBoundingClientRect();
+  _zD.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1, 1).unproject(camera).sub(camera.position).normalize();
+  const d0 = camera.position.distanceTo(controls.target), d1 = clamp(d0 * s, controls.minDistance, ZOOM_FAR);
+  camera.position.addScaledVector(_zD, d0 - d1); camera.updateMatrixWorld();
+  controls.target.set(0, 0, -1).transformDirection(camera.matrixWorld).multiplyScalar(d1).add(camera.position);
   markDirty();
-  return through;
 }
-function zoomBy(s, cx, cy) { const P = zoomAnchor(cx, cy).clone(); zoomAt(s, P, _zD.clone()); }
-// Rueda: el punto bajo el cursor se toma una vez por ráfaga (mientras el cursor no se mueva) y el zoom se reparte suave en los cuadros
-const wz = { log: 0, x: 0, y: 0, t: 0, lock: false, P: new THREE.Vector3(), D: new THREE.Vector3() };
 const MAC_TICK = 4.000244140625;                        // Chrome/Safari en Mac: la rueda del mouse llega en múltiplos de este valor
 stage.addEventListener('wheel', ev => {
   if (ev.target.closest('.insp, .clipbar, .draw-bar')) return;
   ev.preventDefault();
-  nav.run = null;
   const sx = ev.deltaX || (ev.shiftKey ? ev.deltaY : 0);   // a los lados (trackpad, rueda inclinable o Shift + rueda): desplaza
   if (sx && Math.abs(sx) > (ev.shiftKey ? 0 : Math.abs(ev.deltaY))) { tween = null; panPx(-sx * (ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 300 : 1), 0, zoomAnchor(ev.clientX, ev.clientY)); return; }
   let px = ev.deltaY;
   if (ev.deltaMode === 1) px *= 33;                     // en líneas (Firefox): 3 líneas ≈ un clic de rueda de 100 px
   else if (ev.deltaMode === 2) px *= 300;               // en páginas
-  else if (px && Math.abs(px) < 100 && Math.abs(px / MAC_TICK - Math.round(px / MAC_TICK)) < 1e-6) px = Math.sign(px) * Math.min(3, Math.round(Math.abs(px) / MAC_TICK)) * 60;
+  else if (px && Math.abs(px) < 100 && Math.abs(px / MAC_TICK - Math.round(px / MAC_TICK)) < 1e-6) px = Math.sign(px) * Math.min(3, Math.round(Math.abs(px) / MAC_TICK)) * 100;
   else if (ev.ctrlKey && Math.abs(px) < 50) px *= 6;    // pellizco en trackpad (Chrome, Edge, Firefox): deltas chicos; Ctrl + rueda queda igual
   if (!px) return;
-  if (Math.hypot(ev.clientX - wz.x, ev.clientY - wz.y) > 3 || ev.timeStamp - wz.t > 400) wz.lock = false;
-  wz.log = clamp(wz.log + clamp(px, -300, 300) * 0.0015, -2.5, 2.5); wz.x = ev.clientX; wz.y = ev.clientY; wz.t = ev.timeStamp;
-  if (reduceMotion) { const l = wz.log; wz.log = 0; zoomBy(Math.exp(l), wz.x, wz.y); }
+  // OrbitControls r160: 0.95 elevado a |delta| / (100 · devicePixelRatio entero); aquí sin bajar de 1 (navegador al 90 %)
+  const k = Math.pow(0.95, Math.min(Math.abs(px), 500) / (100 * Math.max(1, window.devicePixelRatio | 0)));
+  zoomBy(px < 0 ? k : 1 / k, ev.clientX, ev.clientY);
 }, { passive: false });
-function zoomStep(dt) {
-  if (!wz.log) return;
-  let step = wz.log * (1 - Math.exp(-dt / 60));
-  if (Math.abs(wz.log - step) < 1e-3) step = wz.log;
-  wz.log -= step;
-  if (!wz.lock) { wz.P.copy(zoomAnchor(wz.x, wz.y)); wz.D.copy(_zD); wz.lock = true; }
-  if (zoomAt(Math.exp(step), wz.P, wz.D)) wz.lock = false;
-}
 // Safari en Mac: el pellizco del trackpad llega como gesture*; en iPad se ignora (ahí mandan los dedos)
 let gScale = 1;
 stage.addEventListener('gesturestart', ev => { ev.preventDefault(); gScale = 1; });
@@ -6197,7 +6188,7 @@ let pinch = null, touchGesture = false;
 function pinchBegin() {
   const [a, b] = touchPts.values();
   pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, dirty: false };
-  wz.log = 0; tween = null; stopInertia();
+  tween = null; stopInertia();
 }
 function panPx(dx, dy, P) {
   if (!dx && !dy) return;
@@ -6227,83 +6218,11 @@ function touchDown(ev) {
 function touchMove(ev) { const t = touchPts.get(ev.pointerId); if (!t) return; t.x = ev.clientX; t.y = ev.clientY; if (pinch) pinch.dirty = true; }
 function touchUp(ev) { if (!touchPts.delete(ev.pointerId)) return; if (touchPts.size === 2) pinchBegin(); else pinch = null; }
 
-// Mouse y lápiz: girar alrededor del punto bajo el cursor y desplazar con ese punto pegado al cursor; al soltar desliza un poco
-const NAV_STD = { 0: 'orbit', 1: 'pan', 2: 'pan' }, NAV_DRAW = { 1: 'orbit', 2: 'pan' };
-let navBtn = NAV_STD;
-const nav = { act: null, id: 0, x: 0, y: 0, moved: false, P: new THREE.Vector3(), vx: 0, vy: 0, t: 0, run: null };
-const _oQ = new THREE.Quaternion(), _oQ2 = new THREE.Quaternion(), _oF = new THREE.Vector3(), _oR = new THREE.Vector3(), UPV = new THREE.Vector3(0, 1, 0);
-function orbitPx(dx, dy, P) {
-  const k = 2 * Math.PI / Math.max(1, renderer.domElement.clientHeight), cam = camera.position, tgt = controls.target;
-  _oF.copy(tgt).sub(cam).normalize();
-  const phi = Math.acos(clamp(-_oF.y, -1, 1)), pitch = clamp(-dy * k, 0.02 - phi, Math.PI - 0.02 - phi);   // sin pasar por los polos
-  _oR.crossVectors(_oF, UPV); if (_oR.lengthSq() < 1e-10) _oR.setFromMatrixColumn(camera.matrixWorld, 0); _oR.normalize();
-  _oQ.setFromAxisAngle(UPV, -dx * k); _oR.applyQuaternion(_oQ);
-  _oQ2.setFromAxisAngle(_oR, pitch).multiply(_oQ);
-  cam.sub(P).applyQuaternion(_oQ2).add(P); tgt.sub(P).applyQuaternion(_oQ2).add(P);
-  camera.lookAt(tgt); markDirty();
-}
-// punto de giro: marcador naranja de tamaño fijo en pantalla mientras se gira
-const pivotMk = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 10), new THREE.MeshBasicMaterial({ color: 0xe8590c, depthTest: false, depthWrite: false, transparent: true, opacity: 0.85 }));
-pivotMk.renderOrder = 1e4; pivotMk.visible = false; pivotMk.raycast = () => {}; scene.add(pivotMk);
-haltHooks.push(() => { nav.run = null; });
-renderer.domElement.addEventListener('pointerdown', ev => {
-  if (ev.pointerType === 'touch' || nav.act) return;
-  let act = navBtn[ev.button];
-  if (act === 'orbit' && ev.button === 0 && (ev.shiftKey || ev.ctrlKey || ev.metaKey)) act = 'pan';
-  else if (act === 'pan' && ev.button === 1 && ev.shiftKey) act = 'orbit';
-  if (!act) return;
-  tween = null; wz.log = 0; stopInertia();
-  // girar: siempre alrededor del centro de la vista (la pieza que está al centro de la pantalla; si no hay, el objetivo), se agarre de donde se agarre
-  // desplazar: el punto bajo el cursor se queda pegado al cursor
-  const rc = renderer.domElement.getBoundingClientRect(), orb = act === 'orbit';
-  let h = firstHit(hitsAt(orb ? rc.left + rc.width / 2 : ev.clientX, orb ? rc.top + rc.height / 2 : ev.clientY, true), false);
-  if (h && h.distance > 2.5 * Math.max(camera.position.distanceTo(controls.target), 5)) h = null;   // muy lejos (terreno al fondo): mejor el objetivo
-  if (orb && h && h.distance > 2 * controls.minDistance) controls.target.copy(h.point);              // mismo rayo del centro: la vista no cambia
-  Object.assign(nav, { act, id: ev.pointerId, x: ev.clientX, y: ev.clientY, moved: false, vx: 0, vy: 0, dtm: 16, t: ev.timeStamp });
-  nav.P.copy(orb ? controls.target : h ? h.point : zoomAnchor(ev.clientX, ev.clientY));
-  try { renderer.domElement.setPointerCapture(ev.pointerId); } catch (e) { /* sin captura */ }
-});
-renderer.domElement.addEventListener('pointermove', ev => {
-  if (!nav.act || ev.pointerId !== nav.id) return;
-  const dx = ev.clientX - nav.x, dy = ev.clientY - nav.y; nav.x = ev.clientX; nav.y = ev.clientY;
-  if (!dx && !dy) return;
-  const dt = Math.max(4, Math.min(80, ev.timeStamp - nav.t)); nav.t = ev.timeStamp; nav.dtm = dt;
-  nav.vx = 0.6 * dx / dt + 0.4 * nav.vx; nav.vy = 0.6 * dy / dt + 0.4 * nav.vy;   // px/ms, suavizada
-  if (nav.act === 'orbit') orbitPx(dx, dy, nav.P); else panPx(dx, dy, nav.P);
-  if (!nav.moved) { nav.moved = true; renderer.domElement.style.cursor = nav.act === 'pan' ? 'move' : 'grabbing'; }
-});
-const GLIDE = 130;                                      // ms: al soltar en movimiento la vista sigue v·GLIDE (máx. 90 px) y se frena sola
-const navUp = ev => {
-  if (!nav.act || ev.pointerId !== nav.id) return;
-  const v = Math.hypot(nav.vx, nav.vy);
-  if (nav.moved && ev.type === 'pointerup' && !reduceMotion && ev.timeStamp - nav.t < Math.max(60, 1.6 * nav.dtm) && v > 0.05) {
-    const k = Math.min(1, 90 / (v * GLIDE));
-    nav.run = { act: nav.act, vx: nav.vx * k, vy: nav.vy * k, P: nav.P.clone() };
-  }
-  nav.act = null; if (nav.moved) renderer.domElement.style.cursor = ''; nav.moved = false;
-};
-for (const ty of ['pointerup', 'pointercancel', 'lostpointercapture']) renderer.domElement.addEventListener(ty, navUp);
-function navStep(dt) {
-  const g = nav.run;
-  if (g) {
-    const f = Math.exp(-dt / GLIDE), dx = g.vx * GLIDE * (1 - f), dy = g.vy * GLIDE * (1 - f);
-    g.vx *= f; g.vy *= f;
-    if (g.act === 'orbit') orbitPx(dx, dy, g.P); else panPx(dx, dy, g.P);
-    if (Math.hypot(g.vx, g.vy) < 0.01) nav.run = null;
-  }
-  const P = nav.act === 'orbit' && nav.moved ? nav.P : nav.run && nav.run.act === 'orbit' ? nav.run.P : null;
-  if (!!P !== pivotMk.visible) { pivotMk.visible = !!P; markDirty(); }
-  if (P) {
-    pivotMk.position.copy(P);
-    pivotMk.scale.setScalar(Math.max(1e-4, camera.position.distanceTo(P) * Math.tan(camera.fov * Math.PI / 360) * 10 / Math.max(1, renderer.domElement.clientHeight)));
-  }
-}
-
 /* =====================================================================
    7c. Arrastre de grúas y plumas en el modelo
    Mouse: se toma y se arrastra. Dedo o lápiz: mantener presionado ~⅓ s y luego arrastrar.
    ===================================================================== */
-let grab = null, lastGrabClick = { id: null, t: 0 };
+let grab = null;
 const _gW = new THREE.Vector3(), _gF = new THREE.Vector3(), _gQ = new THREE.Vector3(), _gT = new THREE.Vector3(), _gL = new THREE.Vector3(), _gP = new THREE.Vector3(), _gP2 = new THREE.Vector3();
 const AXX = new THREE.Vector3(1, 0, 0), AXY = new THREE.Vector3(0, 1, 0), AXZ = new THREE.Vector3(0, 0, 1);
 function grabDown(ev) {
@@ -6340,11 +6259,7 @@ function grabUp(ev) {
   ev.stopPropagation();
   try { stage.releasePointerCapture(ev.pointerId); } catch (e) { /* sin captura */ }
   grabEnd();
-  if (!g.moved) {                                                        // clic sin arrastre: seleccionar; doble clic: acercar
-    const now = performance.now(), dbl = lastGrabClick.id === g.id && now - lastGrabClick.t < 400;
-    lastGrabClick = { id: g.id, t: now };
-    select(g.id, { fly: dbl });
-  }
+  if (!g.moved) select(g.id, { fly: true, at: g.P });                    // clic sin arrastre: seleccionar e ir a la grúa
 }
 function grabEnd() {
   if (!grab) return;
@@ -6583,7 +6498,7 @@ function startDraw() {
   const h = $('#hint'); draw.hint = h.textContent; h.hidden = false;
   h.textContent = COARSE ? 'Apple Pencil: dibuja · Dedos: girar y zoom · «Dedo»: dibujar con el dedo · Los trazos se quedan al girar'
     : 'Clic: dibuja · Rueda presionada: girar · Clic der.: mover · Rueda: zoom · Los trazos se quedan al girar';
-  navBtn = NAV_DRAW;
+  controls.mouseButtons = { ...MB_DRAW };
   tip.hidden = true; setHover(null); renderer.domElement.style.cursor = '';
   syncDrawBar(); markDirty();
 }
@@ -6593,7 +6508,7 @@ function endDraw() {
   eraseEnd();
   draw.on = false; stage.classList.remove('drawing3d');
   const h = $('#hint'); h.textContent = draw.hint; h.hidden = !!state.sel;
-  navBtn = NAV_STD;
+  controls.mouseButtons = { ...MB_STD };
   syncDrawBar(); markDirty();
 }
 function drawDown(ev) {
@@ -6682,6 +6597,7 @@ function resize() {
 }
 const ro = new ResizeObserver(resize); ro.observe(stage);
 controls.addEventListener('change', markDirty);
+controls.addEventListener('start', () => { tween = null; });   // tomar la vista cancela el vuelo en curso
 let lastT = 0, movedT = 0;
 const DPR = Math.min(window.devicePixelRatio || 1, 2);
 // Mientras la vista se mueve la resolución se ajusta sola para ir fluido (más baja si el equipo no da); quieta, la de la pantalla
@@ -6723,12 +6639,12 @@ function loop(now) {
     camera.fov = tween.f0 + (tween.f1 - tween.f0) * e; camera.updateProjectionMatrix();
     if (t >= 1) tween = null; dirty = true;
   }
-  zoomStep(dt); pinchStep(); navStep(dt);
+  pinchStep();
   processMove();
   controls.dampingFactor = 1 - Math.pow(0.91, dt / 16.7);   // inercia de los dedos igual a cualquier cuadro por segundo
   const ctlMoved = controls.update();
   if (ctlMoved) dirty = true;
-  if (tween || wz.log || nav.act || nav.run || pinch || ctlMoved) movedT = now;
+  if (tween || pinch || ctlMoved) movedT = now;
   adaptRes(now - movedT < 220, dt);
   conchaLod();
   if (dirty) {
@@ -6742,7 +6658,7 @@ function loop(now) {
 
 /* ---------- arranque ---------- */
 applyTheme();
-if (COARSE) $('#hint').textContent = '1 dedo: girar · 2 dedos: zoom y mover · Toque: seleccionar · Mantén presionada una grúa o su cable y arrastra';
+if (COARSE) $('#hint').textContent = '1 dedo: girar · 2 dedos: zoom y mover · Toque en una pieza: ir a ella · Mantén presionada una grúa o su cable y arrastra';
 $('#draw-finger').hidden = !(navigator.maxTouchPoints > 0);
 if (COARSE) $('#lb-note').textContent = 'Para guardarla: mantenla presionada y elige guardar o compartir';
 syncDrawBar();
@@ -7025,17 +6941,16 @@ function setView(v, instant = false) {
   renderer.clippingPlanes = CLIPS[v] ? [CLIPS[v]] : [];
   $$('#lm-views button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lmv === v)));
   const [tg, dir, dist] = VIEWS[v](), pos = tg.clone().addScaledVector(dir.normalize(), dist);
-  wz.log = 0; nav.act = null; nav.run = null; applyEx();
+  applyEx();
   if (instant) { camera.position.copy(pos); controls.target.copy(tg); controls.update(); }
   else tween = { t0: performance.now(), ms: 650, p0: camera.position.clone(), p1: pos, a0: controls.target.clone(), a1: tg };
   setLabels();
 }
 
-/* ---------- navegación: rueda = zoom al punto bajo el cursor · arrastre = girar alrededor de ese punto · clic der. o rueda presionada = mover ---------- */
-const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), UP = new THREE.Vector3(0, 1, 0);
-const _f = new THREE.Vector3(), _r = new THREE.Vector3(), _u = new THREE.Vector3(), _w = new THREE.Vector3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion();
-const wz = { log: 0, x: 0, y: 0, t: 0, lock: false, P: new THREE.Vector3(), D: new THREE.Vector3() };
-const nav = { act: null, id: 0, x: 0, y: 0, P: new THREE.Vector3(), vx: 0, vy: 0, t: 0, moved: false, run: null };
+/* ---------- navegación como el visor de Villahermosa: arrastrar = girar alrededor del objetivo (OrbitControls, con inercia) ·
+   rueda presionada o clic der. = mover · rueda = 5 % de la distancia al objetivo por clic, hacia el cursor ---------- */
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+const _f = new THREE.Vector3(), _r = new THREE.Vector3(), _u = new THREE.Vector3(), _w = new THREE.Vector3(), _d = new THREE.Vector3();
 const MAC_TICK = 4.000244140625;                        // Chrome/Safari en Mac: la rueda del mouse llega en múltiplos de este valor
 function hitAt(cx, cy) {
   const r = renderer.domElement.getBoundingClientRect();
@@ -7050,28 +6965,16 @@ function anchorAt(cx, cy) {           // punto bajo el cursor; sin pieza, el del
   const o = ray.ray.origin, d = ray.ray.direction, depth = Math.max(0.02, _w.copy(controls.target).sub(o).dot(_f));
   return o.clone().addScaledVector(d, depth / Math.max(0.05, d.dot(_f)));
 }
-// Homotecia con centro en P: ese punto queda fijo en pantalla. s < 1 acerca, s > 1 aleja. Devuelve true si atravesó una pieza.
-function zoomAt(s, P, D) {
-  if (!(s > 0) || Math.abs(s - 1) < 1e-6) return false;
+// Acerca (s < 1) o aleja (s > 1) la distancia al objetivo moviendo la cámara sobre el rayo del cursor; el objetivo queda enfrente
+function zoomBy(s, cx, cy) {
+  if (!(s > 0) || Math.abs(s - 1) < 1e-9) return;
   tween = null;
-  const cam = camera.position, tgt = controls.target, dist = cam.distanceTo(tgt);
-  let through = false;
-  if (s > 1) s = Math.min(s, Math.max(1, 40 / Math.max(dist, 1e-3)));
-  if (s < 1 && cam.distanceTo(P) * s < 0.03) {          // pegado a una pieza: avanza en línea recta y la atraviesa
-    const step = -Math.log(s) * clamp(dist, 0.05, 0.5);
-    cam.addScaledVector(D, step); tgt.addScaledVector(D, step); through = true;
-  } else { cam.sub(P).multiplyScalar(s).add(P); tgt.sub(P).multiplyScalar(s).add(P); }
-  if (cam.distanceTo(tgt) < 0.06) { camera.getWorldDirection(_f); tgt.copy(cam).addScaledVector(_f, 0.06); }
-  return through;
-}
-function zoomBy(s, cx, cy) { const P = anchorAt(cx, cy); zoomAt(s, P, ray.ray.direction.clone()); }
-function zoomStep(dt) {
-  if (!wz.log) return;
-  let step = wz.log * (1 - Math.exp(-dt / 60));
-  if (Math.abs(wz.log - step) < 1e-3) step = wz.log;
-  wz.log -= step;
-  if (!wz.lock) { wz.P.copy(anchorAt(wz.x, wz.y)); wz.D.copy(ray.ray.direction); wz.lock = true; }
-  if (zoomAt(Math.exp(step), wz.P, wz.D)) wz.lock = false;
+  camera.updateMatrixWorld();
+  const r = renderer.domElement.getBoundingClientRect();
+  _d.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1, 1).unproject(camera).sub(camera.position).normalize();
+  const d0 = camera.position.distanceTo(controls.target), d1 = clamp(d0 * s, controls.minDistance, 40);
+  camera.position.addScaledVector(_d, d0 - d1); camera.updateMatrixWorld();
+  controls.target.set(0, 0, -1).transformDirection(camera.matrixWorld).multiplyScalar(d1).add(camera.position);
 }
 // Desplaza la vista dx, dy px: el punto P (a su profundidad) se mueve igual que el cursor
 function panPx(dx, dy, P) {
@@ -7084,17 +6987,6 @@ function panPx(dx, dy, P) {
   _u.setFromMatrixColumn(camera.matrixWorld, 1).multiplyScalar(dy * wpp);
   camera.position.add(_r).add(_u); controls.target.add(_r).add(_u);
 }
-// Gira la cámara alrededor de P: horizontal sobre la vertical, vertical sobre el eje derecho de la cámara, sin pasar por los polos
-function orbitPx(dx, dy, P) {
-  const k = 2 * Math.PI / Math.max(1, renderer.domElement.clientHeight), cam = camera.position, tgt = controls.target;
-  _f.copy(tgt).sub(cam).normalize();
-  const phi = Math.acos(clamp(-_f.y, -1, 1)), pitch = clamp(-dy * k, 0.02 - phi, Math.PI - 0.02 - phi);
-  _r.crossVectors(_f, UP); if (_r.lengthSq() < 1e-10) _r.setFromMatrixColumn(camera.matrixWorld, 0); _r.normalize();
-  _q.setFromAxisAngle(UP, -dx * k); _r.applyQuaternion(_q);
-  _q2.setFromAxisAngle(_r, pitch).multiply(_q);
-  cam.sub(P).applyQuaternion(_q2).add(P); tgt.sub(P).applyQuaternion(_q2).add(P);
-  camera.lookAt(tgt);
-}
 function onWheel(ev) {
   ev.preventDefault(); ev.stopPropagation();
   const sx = ev.deltaX || (ev.shiftKey ? ev.deltaY : 0), kx = ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 300 : 1;
@@ -7102,51 +6994,11 @@ function onWheel(ev) {
   let px = ev.deltaY;
   if (ev.deltaMode === 1) px *= 33;                     // en líneas (Firefox): 3 líneas ≈ un clic de rueda de 100 px
   else if (ev.deltaMode === 2) px *= 300;
-  else if (px && Math.abs(px) < 100 && Math.abs(px / MAC_TICK - Math.round(px / MAC_TICK)) < 1e-6) px = Math.sign(px) * Math.min(3, Math.round(Math.abs(px) / MAC_TICK)) * 60;
+  else if (px && Math.abs(px) < 100 && Math.abs(px / MAC_TICK - Math.round(px / MAC_TICK)) < 1e-6) px = Math.sign(px) * Math.min(3, Math.round(Math.abs(px) / MAC_TICK)) * 100;
   else if (ev.ctrlKey && Math.abs(px) < 50) px *= 6;    // pellizco en trackpad
   if (!px) return;
-  if (Math.hypot(ev.clientX - wz.x, ev.clientY - wz.y) > 3 || ev.timeStamp - wz.t > 400) wz.lock = false;
-  wz.log = clamp(wz.log + clamp(px, -300, 300) * 0.0015, -2.5, 2.5); wz.x = ev.clientX; wz.y = ev.clientY; wz.t = ev.timeStamp; tween = null; nav.run = null;
-}
-function navDown(ev) {
-  if (ev.pointerType !== 'mouse') return;               // dedos: OrbitControls
-  let act = ev.button === 0 ? (ev.shiftKey || ev.ctrlKey || ev.metaKey ? 'pan' : 'orbit') : ev.button === 1 || ev.button === 2 ? 'pan' : null;
-  if (act === 'pan' && ev.button === 1 && ev.shiftKey) act = 'orbit';
-  if (!act) return;
-  if (ev.button === 1) ev.preventDefault();
-  tween = null; wz.log = 0; nav.run = null;
-  Object.assign(nav, { act, id: ev.pointerId, x: ev.clientX, y: ev.clientY, vx: 0, vy: 0, dtm: 16, t: ev.timeStamp, moved: false });
-  if (act === 'orbit') {                                // girar: siempre alrededor del centro de la vista, se agarre de donde se agarre
-    const rc = renderer.domElement.getBoundingClientRect(), c = hitAt(rc.left + rc.width / 2, rc.top + rc.height / 2);
-    if (c && c.distanceTo(camera.position) > 2 * controls.minDistance) controls.target.copy(c);
-    nav.P.copy(controls.target);
-  } else nav.P.copy(anchorAt(ev.clientX, ev.clientY));
-  try { renderer.domElement.setPointerCapture(ev.pointerId); } catch (e) { /* sin captura */ }
-  renderer.domElement.style.cursor = act === 'pan' ? 'move' : 'grabbing';
-}
-function navMove(ev) {
-  if (!nav.act || ev.pointerId !== nav.id) return;
-  const dx = ev.clientX - nav.x, dy = ev.clientY - nav.y; nav.x = ev.clientX; nav.y = ev.clientY;
-  if (!dx && !dy) return;
-  const dt = Math.max(4, Math.min(80, ev.timeStamp - nav.t)); nav.t = ev.timeStamp; nav.dtm = dt; nav.moved = true;
-  nav.vx = 0.6 * dx / dt + 0.4 * nav.vx; nav.vy = 0.6 * dy / dt + 0.4 * nav.vy;
-  if (nav.act === 'orbit') orbitPx(dx, dy, nav.P); else panPx(dx, dy, nav.P);
-}
-const GLIDE = 130;                                      // ms: al soltar en movimiento la vista sigue un poco y se frena sola
-function navUp(ev) {
-  if (!nav.act || ev.pointerId !== nav.id) return;
-  const v = Math.hypot(nav.vx, nav.vy);
-  if (nav.moved && ev.type === 'pointerup' && ev.timeStamp - nav.t < Math.max(60, 1.6 * nav.dtm) && v > 0.05 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const k = Math.min(1, 90 / (v * GLIDE)); nav.run = { act: nav.act, vx: nav.vx * k, vy: nav.vy * k, P: nav.P.clone() };
-  }
-  nav.act = null; renderer.domElement.style.cursor = '';
-}
-function navStep(dt) {
-  const g = nav.run; if (!g) return;
-  const f = Math.exp(-dt / GLIDE), dx = g.vx * GLIDE * (1 - f), dy = g.vy * GLIDE * (1 - f);
-  g.vx *= f; g.vy *= f;
-  if (g.act === 'orbit') orbitPx(dx, dy, g.P); else panPx(dx, dy, g.P);
-  if (Math.hypot(g.vx, g.vy) < 0.01) nav.run = null;
+  const k = Math.pow(0.95, Math.min(Math.abs(px), 500) / (100 * Math.max(1, window.devicePixelRatio | 0)));
+  zoomBy(px < 0 ? k : 1 / k, ev.clientX, ev.clientY);
 }
 
 /* ---------- panel lateral ---------- */
@@ -7220,19 +7072,15 @@ function init() {
   labels = new CSS2DRenderer(); labels.domElement.className = 'lm-labels'; stage.appendChild(labels.domElement);
   scene = new THREE.Scene(); root = new THREE.Group(); scene.add(root);
   camera = new THREE.PerspectiveCamera(35, 1, 0.01, 300);
-  // OrbitControls solo para los dedos (girar con uno, zoom y mover con dos); el mouse y la rueda los maneja la navegación de arriba
+  // OrbitControls para el mouse (girar con el izquierdo; mover con la rueda presionada o el derecho) y los dedos, como Villahermosa;
+  // la rueda la maneja onWheel (zoom hacia el cursor)
   controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true; controls.dampingFactor = 0.1; controls.screenSpacePanning = true;
   controls.minDistance = 0.06; controls.maxDistance = 60;
-  controls.mouseButtons = { LEFT: -1, MIDDLE: -1, RIGHT: -1 };
+  controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.PAN };
   controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
-  controls.addEventListener('start', () => { tween = null; wz.log = 0; });
+  controls.addEventListener('start', () => { tween = null; });
   stage.addEventListener('wheel', onWheel, { capture: true, passive: false });
-  renderer.domElement.addEventListener('pointerdown', navDown);
-  renderer.domElement.addEventListener('pointermove', navMove);
-  renderer.domElement.addEventListener('pointerup', navUp);
-  renderer.domElement.addEventListener('pointercancel', navUp);
-  renderer.domElement.addEventListener('lostpointercapture', navUp);
   renderer.domElement.addEventListener('mousedown', ev => { if (ev.button === 1) ev.preventDefault(); });
   renderer.domElement.addEventListener('auxclick', ev => { if (ev.button === 1) ev.preventDefault(); });
   scene.add(new THREE.HemisphereLight(0xffffff, 0x8796a3, 1.25));
@@ -7253,7 +7101,7 @@ function init() {
   $('#lm-exp').addEventListener('click', () => { exT = exT ? 0 : 1; $('#lm-exp').setAttribute('aria-pressed', String(!!exT)); setView(view === 'mod' && exT ? 'inf' : view); });
   $('#lm-close').addEventListener('click', closeLM);
   $('#lm-hint').textContent = window.matchMedia('(pointer: coarse)').matches ? '1 dedo: girar · 2 dedos: zoom y mover'
-    : 'Arrastra: girar sobre el centro de la vista · Clic der.: mover · Rueda: zoom al cursor · Shift + rueda: a los lados';
+    : 'Arrastra: girar · Rueda presionada o clic der.: mover · Rueda: zoom al cursor';
   new ResizeObserver(resize).observe(stage);
   setView('mod', true);
 }
@@ -7277,7 +7125,6 @@ function loop(now = performance.now()) {
     if (k >= 1) tween = null;
   }
   if (Math.abs(exT - ex) > 1e-3) { ex += (exT - ex) * Math.min(1, dt / 110); if (Math.abs(exT - ex) < 2e-3) ex = exT; applyEx(); }
-  zoomStep(dt); navStep(dt);
   controls.dampingFactor = 1 - Math.pow(0.9, dt / 16.7);   // misma inercia de los dedos a cualquier cuadro por segundo
   controls.update();
   const d = camera.position.distanceTo(controls.target);
@@ -7290,12 +7137,12 @@ function openLM() {
   theme(); resize(); loop();
   $('#lm-close').focus({ preventScroll: true });
 }
-function closeLM() { $('#lm').hidden = true; open = false; nav.act = null; nav.run = null; wz.log = 0; cancelAnimationFrame(raf); $('#lm-open')?.focus({ preventScroll: true }); }
+function closeLM() { $('#lm').hidden = true; open = false; cancelAnimationFrame(raf); $('#lm-open')?.focus({ preventScroll: true }); }
 document.addEventListener('click', ev => { if (ev.target.closest('#lm-open, [data-lm-open]')) { ev.preventDefault(); openLM(); } });
 document.addEventListener('keydown', ev => { if (!open) return; if (ev.key === 'Escape') closeLM(); ev.stopImmediatePropagation(); }, true);
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (inited) theme(); });
 new MutationObserver(() => { if (inited) theme(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-window.__lm = { open: openLM, close: closeLM, setView, sel, build, side, get ex() { return ex; }, get camera() { return camera; }, get controls() { return controls; }, zoomBy, orbitPx, panPx };
+window.__lm = { open: openLM, close: closeLM, setView, sel, build, side, get ex() { return ex; }, get camera() { return camera; }, get controls() { return controls; }, zoomBy, panPx };
 })();
 </script>
 </body>
